@@ -28,6 +28,13 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Prepare web files
+        run: |
+          mkdir -p www
+          cp index.html www/
+          cp manifest.webmanifest www/
+          cp sw.js www/
+
       - name: Create Android project
         run: |
           npm init -y
@@ -38,7 +45,7 @@ jobs:
           {
             "appId": "com.zad.app",
             "appName": "Zad",
-            "webDir": "."
+            "webDir": "www"
           }
           EOF
 
