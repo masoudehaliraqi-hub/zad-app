@@ -26,6 +26,9 @@ footer{text-align:center;padding:25px;color:#777}
 .prayer-table tr:last-child td{border-bottom:0}
 .prayer-time{width:120px;padding:10px 5px;margin:0;text-align:center;direction:ltr;color:#a17c36;font-weight:bold}
 .status{font-size:14px;color:#777;line-height:1.8}
+.alarm-option{display:flex;align-items:center;gap:10px;padding:12px 5px;border-bottom:1px solid #eee}
+.alarm-option input{width:22px;height:22px;margin:0;accent-color:#174b34}
+.alarm-option label{flex:1}
 </style>
 </head>
 
@@ -40,6 +43,7 @@ footer{text-align:center;padding:25px;color:#777}
 
 <div class="card" style="text-align:center">
 <h2>📿 المسبحة الإلكترونية</h2>
+
 <label for="dhikrSelect">اختر الذكر:</label>
 <select id="dhikrSelect" onchange="changeDhikr()">
 <option value="سبحان الله">سبحان الله</option>
@@ -52,6 +56,7 @@ footer{text-align:center;padding:25px;color:#777}
 <option value="اللهم صلِّ على محمد">اللهم صلِّ على محمد</option>
 </select>
 
+<div id="dhikrIcon" style="font-size:55px;margin:15px">🌿</div>
 <div id="dhikrCount" style="font-size:50px;font-weight:bold;color:#a17c36;margin:20px">0</div>
 
 <button onclick="countDhikr()" style="width:100%;padding:20px;font-size:22px">سبّح 💚</button>
@@ -123,6 +128,35 @@ footer{text-align:center;padding:25px;color:#777}
 <p id="prayerSaveStatus" class="status"></p>
 </div>
 
+<div class="card">
+<h2>🔔 منبّه الصلاة</h2>
+<p>اختر الصلوات التي تريد أن يصلك تنبيه عند دخول وقتها:</p>
+
+<div class="alarm-option">
+<input type="checkbox" id="alarm-fajr" onchange="saveAlarmSettings()">
+<label for="alarm-fajr">الفجر 🌅</label>
+</div>
+<div class="alarm-option">
+<input type="checkbox" id="alarm-dhuhr" onchange="saveAlarmSettings()">
+<label for="alarm-dhuhr">الظهر ☀️</label>
+</div>
+<div class="alarm-option">
+<input type="checkbox" id="alarm-asr" onchange="saveAlarmSettings()">
+<label for="alarm-asr">العصر 🌤️</label>
+</div>
+<div class="alarm-option">
+<input type="checkbox" id="alarm-maghrib" onchange="saveAlarmSettings()">
+<label for="alarm-maghrib">المغرب 🌇</label>
+</div>
+<div class="alarm-option">
+<input type="checkbox" id="alarm-isha" onchange="saveAlarmSettings()">
+<label for="alarm-isha">العشاء 🌙</label>
+</div>
+
+<button onclick="enablePrayerAlarms()" style="width:100%;margin-top:15px">تفعيل إشعارات الصلاة 🔔</button>
+<p id="alarmStatus" class="status">فعّل الإشعارات حتى يصلك التنبيه.</p>
+</div>
+
 <div class="card" style="text-align:center;background:#123d2b;color:white">
 <h2 style="color:#e4d6a5">💚 دعاء زاد</h2>
 <p style="line-height:2;font-size:19px">
@@ -140,33 +174,53 @@ footer{text-align:center;padding:25px;color:#777}
 let dhikrCounts=JSON.parse(localStorage.getItem("zadDhikrCounts")||"{}");
 let selectedDhikr=document.getElementById("dhikrSelect").value;
 
+const dhikrIcons={
+ "سبحان الله":"🌿",
+ "الحمد لله":"🤲",
+ "الله أكبر":"✨",
+ "لا إله إلا الله":"☝️",
+ "أستغفر الله":"💚",
+ "سبحان الله وبحمده":"🌸",
+ "لا حول ولا قوة إلا بالله":"🌱",
+ "اللهم صلِّ على محمد":"🌹"
+};
+
 function updateDhikr(){
  document.getElementById("dhikrCount").textContent=dhikrCounts[selectedDhikr]||0;
+ document.getElementById("dhikrIcon").textContent=dhikrIcons[selectedDhikr]||"📿";
 }
+
 function saveDhikr(){
  localStorage.setItem("zadDhikrCounts",JSON.stringify(dhikrCounts));
 }
+
 function changeDhikr(){
  selectedDhikr=document.getElementById("dhikrSelect").value;
  updateDhikr();
 }
+
 function countDhikr(){
  dhikrCounts[selectedDhikr]=(dhikrCounts[selectedDhikr]||0)+1;
  saveDhikr();
  updateDhikr();
 }
+
 function resetDhikr(){
  dhikrCounts[selectedDhikr]=0;
  saveDhikr();
  updateDhikr();
 }
+
 updateDhikr();
 
 
 // إعدادات الصلاة
 const prayerNames={
- fajr:"الفجر",dhuhr:"الظهر",asr:"العصر",
- maghrib:"المغرب",isha:"العشاء"
+ fajr:"الفجر",
+ dhuhr:"الظهر",
+ asr:"العصر",
+ maghrib:"المغرب",
+ isha:"العشاء"
 };
 
 const prayerIds=["fajr","dhuhr","asr","maghrib","isha"];
@@ -196,6 +250,7 @@ function adjustTime(time,minutes){
  const parts=time.split(":");
  let total=Number(parts[0])*60+Number(parts[1]);
  total=(total-minutes+1440)%1440;
+
  return String(Math.floor(total/60)).padStart(2,"0")+":"+
  String(total%60).padStart(2,"0");
 }
@@ -204,6 +259,7 @@ function addMinutes(time,minutes){
  const parts=time.split(":");
  let total=Number(parts[0])*60+Number(parts[1])+minutes;
  total=(total+1440)%1440;
+
  return String(Math.floor(total/60)).padStart(2,"0")+":"+
  String(total%60).padStart(2,"0");
 }
@@ -212,6 +268,7 @@ function displayPrayerTimes(){
  prayerIds.forEach(prayer=>{
   let base=manualTimes[prayer]||originalTimes[prayer]||"";
   if(!base)return;
+
   const adjustment=getPrayerAdjustment(prayer);
   document.getElementById(prayer).value=adjustTime(base,adjustment);
  });
@@ -220,11 +277,13 @@ function displayPrayerTimes(){
 function saveManualTimes(){
  prayerIds.forEach(prayer=>{
   const entered=document.getElementById(prayer).value;
+
   if(entered){
    const adjustment=getPrayerAdjustment(prayer);
    manualTimes[prayer]=addMinutes(entered,adjustment);
   }
  });
+
  localStorage.setItem("zadManualTimes",JSON.stringify(manualTimes));
  document.getElementById("timeSaveStatus").textContent="تم حفظ أوقات الصلاة بنجاح 💚";
  displayPrayerTimes();
@@ -232,9 +291,11 @@ function saveManualTimes(){
 
 function resetManualTimes(){
  if(!confirm("هل تريد استعادة المواقيت الفلكية؟"))return;
+
  manualTimes={};
  localStorage.removeItem("zadManualTimes");
  displayPrayerTimes();
+
  document.getElementById("timeSaveStatus").textContent="تمت استعادة المواقيت الفلكية.";
 }
 
@@ -252,6 +313,7 @@ function savePrayerSettings(){
  };
 
  localStorage.setItem("zadPrayerSettings",JSON.stringify(prayerSettings));
+
  document.getElementById("prayerSaveStatus").textContent=
  "تم حفظ إعدادات "+prayerNames[prayer]+" بنجاح 💚";
 
@@ -303,6 +365,102 @@ async function loadPrayerTimes(){
 }
 
 loadPrayerTimes();
+
+
+// منبّه الصلاة
+let prayerAlarms=JSON.parse(localStorage.getItem("zadPrayerAlarms")||"{}");
+let alarmRegistration=null;
+
+function loadAlarmSettings(){
+ prayerIds.forEach(prayer=>{
+  document.getElementById("alarm-"+prayer).checked=
+   prayerAlarms[prayer]===true;
+ });
+}
+
+function saveAlarmSettings(){
+ prayerIds.forEach(prayer=>{
+  prayerAlarms[prayer]=document.getElementById("alarm-"+prayer).checked;
+ });
+
+ localStorage.setItem("zadPrayerAlarms",JSON.stringify(prayerAlarms));
+}
+
+loadAlarmSettings();
+
+async function enablePrayerAlarms(){
+ const status=document.getElementById("alarmStatus");
+
+ if(!("Notification" in window)){
+  status.textContent="هذا المتصفح لا يدعم إشعارات التنبيه.";
+  return;
+ }
+
+ try{
+  const permission=await Notification.requestPermission();
+
+  if(permission!=="granted"){
+   status.textContent="لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح.";
+   return;
+  }
+
+  if("serviceWorker" in navigator){
+   try{
+    alarmRegistration=await navigator.serviceWorker.ready;
+   }catch(error){}
+  }
+
+  status.textContent="تم تفعيل الإشعارات بنجاح 💚 ستعمل التنبيهات أثناء بقاء زاد مفتوحاً.";
+  checkPrayerAlarms();
+
+ }catch(error){
+  status.textContent="تعذر تفعيل الإشعارات. تحقق من إعدادات المتصفح.";
+ }
+}
+
+function sendPrayerNotification(prayer){
+ const title="حان الآن وقت صلاة "+prayerNames[prayer];
+ const options={
+  body:"حيّ على الصلاة 💚",
+  tag:"zad-prayer-"+prayer
+ };
+
+ if(alarmRegistration && alarmRegistration.showNotification){
+  alarmRegistration.showNotification(title,options).catch(()=>{
+   try{new Notification(title,options)}catch(error){}
+  });
+ }else{
+  try{new Notification(title,options)}catch(error){}
+ }
+}
+
+function checkPrayerAlarms(){
+ if(!("Notification" in window))return;
+ if(Notification.permission!=="granted")return;
+
+ const now=new Date();
+ const currentTime=
+  String(now.getHours()).padStart(2,"0")+":"+
+  String(now.getMinutes()).padStart(2,"0");
+
+ const today=localDate();
+
+ prayerIds.forEach(prayer=>{
+  if(prayerAlarms[prayer]!==true)return;
+
+  const prayerTime=document.getElementById(prayer).value;
+  if(!prayerTime || prayerTime!==currentTime)return;
+
+  const alarmKey="zadAlarmSent_"+today+"_"+prayer;
+
+  if(localStorage.getItem(alarmKey)=== "yes")return;
+
+  sendPrayerNotification(prayer);
+  localStorage.setItem(alarmKey,"yes");
+ });
+}
+
+setInterval(checkPrayerAlarms,15000);
 
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
