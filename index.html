@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -5,32 +6,98 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#123d2b">
 <title>زاد | زاد يومك</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f3e9;color:#183d2c;font-family:Arial,sans-serif}
-header{background:#123d2b;color:white;padding:28px 20px;border-radius:0 0 28px 28px}
+body{
+ margin:0;
+ background:#f5f3e9;
+ color:#183d2c;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#123d2b;
+ color:white;
+ padding:28px 20px;
+ border-radius:0 0 28px 28px
+}
 h1{margin:0;font-size:30px}
 header p{color:#e4d6a5}
-main{padding:20px;max-width:600px;margin:auto}
-.card{background:white;padding:20px;border-radius:18px;margin:15px 0;box-shadow:0 3px 12px #00000010}
+main{padding:15px;max-width:600px;margin:auto}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:18px;
+ margin:15px 0;
+ box-shadow:0 3px 12px #00000010
+}
 h2{color:#a17c36;margin-top:0}
 .item{padding:14px;border-bottom:1px solid #eee;line-height:1.8}
-button{background:#174b34;color:white;border:0;padding:12px 20px;border-radius:12px;font-size:16px}
+button{
+ background:#174b34;
+ color:white;
+ border:0;
+ padding:12px 20px;
+ border-radius:12px;
+ font-size:16px;
+ cursor:pointer
+}
+input,select{
+ width:100%;
+ padding:13px;
+ margin:8px 0;
+ border:1px solid #ddd;
+ border-radius:10px;
+ font-size:16px;
+ background:white
+}
 footer{text-align:center;padding:25px;color:#777}
+.prayer-table{
+ width:100%;
+ border-collapse:collapse;
+ text-align:center;
+ margin-top:15px
+}
+.prayer-table th{
+ background:#174b34;
+ color:white;
+ padding:13px 8px
+}
+.prayer-table td{
+ padding:14px 8px;
+ border-bottom:1px solid #eee;
+ font-size:17px
+}
+.prayer-table tr:last-child td{border-bottom:0}
+.prayer-time{
+ color:#a17c36;
+ font-weight:bold;
+ direction:ltr;
+ display:inline-block
+}
+.status{
+ font-size:14px;
+ color:#777;
+ line-height:1.8
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>🌙 زاد</h1>
 <p>زاد يومك بالذكر والطاعة</p>
 </header>
+
+<main>
+
 <div class="card" style="text-align:center">
 <h2>📿 المسبحة الإلكترونية</h2>
 
 <label for="dhikrSelect">اختر الذكر:</label>
 
-<select id="dhikrSelect" onchange="changeDhikr()"
-style="width:100%;padding:14px;margin:15px 0;border-radius:12px;font-size:17px">
+<select id="dhikrSelect" onchange="changeDhikr()">
 <option value="سبحان الله">سبحان الله</option>
 <option value="الحمد لله">الحمد لله</option>
 <option value="الله أكبر">الله أكبر</option>
@@ -57,105 +124,271 @@ style="background:#a17c36;margin-top:12px">
 </button>
 </div>
 
-<script>
-let dhikrCounts = JSON.parse(
- localStorage.getItem("zadDhikrCounts") || "{}"
-);
-
-let selectedDhikr = document.getElementById("dhikrSelect").value;
-
-function updateDhikr() {
- document.getElementById("dhikrCount").textContent =
-  dhikrCounts[selectedDhikr] || 0;
-}
-
-function saveDhikr() {
- localStorage.setItem(
-  "zadDhikrCounts",
-  JSON.stringify(dhikrCounts)
- );
-}
-
-function changeDhikr() {
- selectedDhikr = document.getElementById("dhikrSelect").value;
- updateDhikr();
-}
-
-function countDhikr() {
- dhikrCounts[selectedDhikr] =
-  (dhikrCounts[selectedDhikr] || 0) + 1;
- saveDhikr();
- updateDhikr();
-}
-
-function resetDhikr() {
- dhikrCounts[selectedDhikr] = 0;
- saveDhikr();
- updateDhikr();
-}
-
-updateDhikr();
-</script>
-</script>
-  <main>
 <div class="card">
 <h2>أهلاً بك في زاد</h2>
 <p>اجعل يومك عامراً بذكر الله.</p>
 </div>
+
 <div class="card">
 <h2>📿 أذكار اليوم</h2>
 <div class="item">سبحان الله وبحمده</div>
 <div class="item">أستغفر الله العظيم</div>
 <div class="item">لا إله إلا الله</div>
 </div>
+
 <div class="card">
 <h2>🤲 دعاء اليوم</h2>
 <p>اللهم أعنّي على ذكرك وشكرك وحسن عبادتك.</p>
 </div>
+
 <div class="card">
-<h2>🕌 أوقات الصلاة</h2>
-<p>سيتم إضافة مواقيت الصلاة حسب موقعك لاحقاً.</p>
+<h2>🕌 مواقيت الصلاة</h2>
+<p>📍 القائم - الأنبار</p>
+
+<table class="prayer-table">
+<thead>
+<tr>
+<th>الصلاة</th>
+<th>الوقت</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>الفجر</td><td id="fajr" class="prayer-time">--:--</td></tr>
+<tr><td>الشروق</td><td id="sunrise" class="prayer-time">--:--</td></tr>
+<tr><td>الظهر</td><td id="dhuhr" class="prayer-time">--:--</td></tr>
+<tr><td>العصر</td><td id="asr" class="prayer-time">--:--</td></tr>
+<tr><td>المغرب</td><td id="maghrib" class="prayer-time">--:--</td></tr>
+<tr><td>العشاء</td><td id="isha" class="prayer-time">--:--</td></tr>
+</tbody>
+</table>
+
+<p id="prayerStatus" class="status">جاري تحميل مواقيت الصلاة...</p>
+
+<button onclick="loadPrayerTimes()" style="width:100%">
+تحديث المواقيت 🔄
+</button>
 </div>
-</main>
-<section class="card" style="padding:18px;margin:15px 0">
-  <h2>⚙️ ضبط أوقات الصلاة</h2>
-  <p>المدينة: القائم - الأنبار</p>
 
-  <label>الصلاة:</label>
-  <select id="prayerAdjust">
-    <option value="fajr">الفجر</option>
-    <option value="dhuhr">الظهر</option>
-    <option value="asr">العصر</option>
-    <option value="maghrib">المغرب</option>
-    <option value="isha">العشاء</option>
-  </select>
+<div class="card">
+<h2>⚙️ ضبط أوقات الصلاة</h2>
 
-  <p>التعديل اليومي بالدقائق:</p>
-  <input id="dailyChange" type="number" value="1" min="0">
+<p>المدينة: القائم - الأنبار</p>
 
-  <p>الحد الأقصى بالدقائق:</p>
-  <input id="maxChange" type="number" value="20" min="0">
+<label for="prayerAdjust">اختر الصلاة التي تريد ضبطها:</label>
+<select id="prayerAdjust">
+<option value="fajr">الفجر</option>
+<option value="dhuhr">الظهر</option>
+<option value="asr">العصر</option>
+<option value="maghrib">المغرب</option>
+<option value="isha">العشاء</option>
+</select>
 
-  <button onclick="savePrayerSettings()">
-    حفظ الإعدادات 💚
-  </button>
+<p>التعديل اليومي بالدقائق:</p>
+<input id="dailyChange" type="number" value="1" min="0">
 
-  <p id="prayerSaveStatus"></p>
-</section>div class="card" style="text-align:center;background:#123d2b;color:white">
+<p>الحد الأقصى للتعديل بالدقائق:</p>
+<input id="maxChange" type="number" value="20" min="0">
+
+<button onclick="savePrayerSettings()" style="width:100%">
+حفظ الإعدادات 💚
+</button>
+
+<p id="prayerSaveStatus" class="status"></p>
+</div>
+
+<div class="card" style="text-align:center;background:#123d2b;color:white">
 <h2 style="color:#e4d6a5">💚 دعاء زاد</h2>
 <p style="line-height:2;font-size:19px">
 اللهم اغفر لمن أُعِدَ من اجله هذا العمل ولكل من استخدمه 💚
 </p>
 </div>
-  <footer>زاد | رفيق يومك إلى الخير ❤️</footer>
+
+</main>
+
+<footer>زاد | رفيق يومك إلى الخير ❤️</footer>
+
 <link rel="manifest" href="./manifest.webmanifest">
 
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js");
+// المسبحة
+let dhikrCounts = JSON.parse(
+ localStorage.getItem("zadDhikrCounts") || "{}"
+);
+
+let selectedDhikr =
+ document.getElementById("dhikrSelect").value;
+
+function updateDhikr(){
+ document.getElementById("dhikrCount").textContent =
+  dhikrCounts[selectedDhikr] || 0;
+}
+
+function saveDhikr(){
+ localStorage.setItem(
+  "zadDhikrCounts",
+  JSON.stringify(dhikrCounts)
+ );
+}
+
+function changeDhikr(){
+ selectedDhikr =
+  document.getElementById("dhikrSelect").value;
+ updateDhikr();
+}
+
+function countDhikr(){
+ dhikrCounts[selectedDhikr] =
+  (dhikrCounts[selectedDhikr] || 0) + 1;
+ saveDhikr();
+ updateDhikr();
+}
+
+function resetDhikr(){
+ dhikrCounts[selectedDhikr] = 0;
+ saveDhikr();
+ updateDhikr();
+}
+
+updateDhikr();
+
+
+// إعدادات الصلاة
+const prayerNames = {
+ fajr:"الفجر",
+ dhuhr:"الظهر",
+ asr:"العصر",
+ maghrib:"المغرب",
+ isha:"العشاء"
+};
+
+let prayerSettings = JSON.parse(
+ localStorage.getItem("zadPrayerSettings") || "{}"
+);
+
+function savePrayerSettings(){
+ const prayer = document.getElementById("prayerAdjust").value;
+ const daily = Math.max(0, Number(document.getElementById("dailyChange").value) || 0);
+ const maximum = Math.max(0, Number(document.getElementById("maxChange").value) || 0);
+
+ prayerSettings[prayer] = {
+  dailyChange:daily,
+  maxChange:maximum,
+  startDate:new Date().toISOString().slice(0,10)
+ };
+
+ localStorage.setItem(
+  "zadPrayerSettings",
+  JSON.stringify(prayerSettings)
+ );
+
+ document.getElementById("prayerSaveStatus").textContent =
+  "تم حفظ إعدادات " + prayerNames[prayer] + " بنجاح 💚";
+
+ loadPrayerTimes();
+}
+
+function getPrayerAdjustment(prayer){
+ const setting = prayerSettings[prayer];
+ if(!setting) return 0;
+
+ const today = new Date();
+ const start = new Date(setting.startDate + "T00:00:00");
+ const todayDate = new Date(today.getFullYear(),today.getMonth(),today.getDate());
+
+ const days = Math.max(
+  0,
+  Math.floor((todayDate-start)/86400000)
+ );
+
+ return Math.min(
+  days * setting.dailyChange,
+  setting.maxChange
+ );
+}
+
+function adjustTime(time,minutes){
+ const parts = time.split(":");
+ let total = Number(parts[0])*60 + Number(parts[1]);
+ total = (total - minutes + 1440) % 1440;
+
+ const hours = Math.floor(total/60);
+ const mins = total%60;
+
+ return String(hours).padStart(2,"0") + ":" +
+        String(mins).padStart(2,"0");
+}
+
+
+// مواقيت الصلاة للقائم
+async function loadPrayerTimes(){
+ const status = document.getElementById("prayerStatus");
+ status.textContent = "جاري تحميل مواقيت الصلاة...";
+
+ try{
+  const now = new Date();
+  const date =
+   String(now.getDate()).padStart(2,"0") + "-" +
+   String(now.getMonth()+1).padStart(2,"0") + "-" +
+   now.getFullYear();
+
+  const url =
+   "https://api.aladhan.com/v1/timings/" +
+   date +
+   "?latitude=34.38&longitude=41.09&method=3&timezonestring=Asia%2FBaghdad";
+
+  const response = await fetch(url);
+  if(!response.ok) throw new Error("Network error");
+
+  const result = await response.json();
+  if(result.code !== 200) throw new Error("Prayer data error");
+
+  const timings = result.data.timings;
+
+  const prayers = [
+   "fajr","dhuhr","asr","maghrib","isha"
+  ];
+
+  prayers.forEach(prayer=>{
+   const rawTime = timings[prayer.charAt(0).toUpperCase()+prayer.slice(1)];
+   const time = rawTime.split(" ")[0];
+   const adjustment = getPrayerAdjustment(prayer);
+
+   document.getElementById(prayer).textContent =
+    adjustTime(time,adjustment);
   });
+
+  document.getElementById("sunrise").textContent =
+   timings.Sunrise.split(" ")[0];
+
+  status.textContent =
+   "مواقيت اليوم حسب الحساب الفلكي للقائم. يمكن أن تختلف عن التوقيت المحلي المعتمد.";
+
+ }catch(error){
+  status.textContent =
+   "تعذر تحميل المواقيت. تأكد من اتصال الإنترنت وحاول التحديث.";
+ }
+}
+
+document.getElementById("prayerAdjust").addEventListener("change",function(){
+ const setting = prayerSettings[this.value];
+
+ document.getElementById("dailyChange").value =
+  setting ? setting.dailyChange : 1;
+
+ document.getElementById("maxChange").value =
+  setting ? setting.maxChange : 20;
+});
+
+loadPrayerTimes();
+
+
+// تشغيل التطبيق
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  navigator.serviceWorker.register("./sw.js");
+ });
 }
 </script>
+
 </body>
 </html>
