@@ -24,7 +24,39 @@ footer{text-align:center;padding:25px;color:#777}
 <h1>🌙 زاد</h1>
 <p>زاد يومك بالذكر والطاعة</p>
 </header>
-<main>
+<div class="card" style="text-align:center">
+<h2>📿 المسبحة الإلكترونية</h2>
+<p id="tasbeehText" style="font-size:23px">سبحان الله</p>
+
+<div id="tasbeehCount" style="font-size:48px;font-weight:bold;color:#a17c36">0</div>
+
+<button onclick="countTasbeeh()" style="width:100%;margin:12px 0;font-size:22px">
+سبّح 💚
+</button>
+
+<button onclick="resetTasbeeh()" style="background:#a17c36">
+تصفير العداد
+</button>
+</div>
+
+<script>
+let tasbeeh = Number(localStorage.getItem("zadTasbeeh")) || 0;
+
+document.getElementById("tasbeehCount").textContent = tasbeeh;
+
+function countTasbeeh() {
+  tasbeeh++;
+  document.getElementById("tasbeehCount").textContent = tasbeeh;
+  localStorage.setItem("zadTasbeeh", tasbeeh);
+}
+
+function resetTasbeeh() {
+  tasbeeh = 0;
+  document.getElementById("tasbeehCount").textContent = 0;
+  localStorage.setItem("zadTasbeeh", 0);
+}
+</script>
+  <main>
 <div class="card">
 <h2>أهلاً بك في زاد</h2>
 <p>اجعل يومك عامراً بذكر الله.</p>
