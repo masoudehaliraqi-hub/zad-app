@@ -410,6 +410,11 @@ async function enablePrayerAlarms(){
    }catch(error){}
   }
 
+  // تهيئة الصوت بعد ضغط المستخدم على زر التفعيل
+  if("speechSynthesis" in window){
+   window.speechSynthesis.getVoices();
+  }
+
   status.textContent="تم تفعيل الإشعارات بنجاح 💚 ستعمل التنبيهات أثناء بقاء زاد مفتوحاً.";
   checkPrayerAlarms();
 
@@ -418,10 +423,32 @@ async function enablePrayerAlarms(){
  }
 }
 
+
+// نطق تكبيرتين فقط
+function playTwoTakbeers(){
+ if(!("speechSynthesis" in window))return;
+
+ try{
+  window.speechSynthesis.cancel();
+
+  const takbeer=new SpeechSynthesisUtterance("الله أكبر، الله أكبر");
+  takbeer.lang="ar-SA";
+  takbeer.rate=0.85;
+  takbeer.pitch=1;
+  takbeer.volume=1;
+
+  window.speechSynthesis.speak(takbeer);
+ }catch(error){
+  console.log("تعذر تشغيل صوت التكبيرتين",error);
+ }
+}
+
+
 function sendPrayerNotification(prayer){
- const title="حان الآن وقت صلاة "+prayerNames[prayer];
+ const title="حان الآن موعد أذان "+prayerNames[prayer];
+
  const options={
-  body:"حيّ على الصلاة 💚",
+  body:"الله أكبر، الله أكبر 💚",
   tag:"zad-prayer-"+prayer
  };
 
@@ -432,7 +459,11 @@ function sendPrayerNotification(prayer){
  }else{
   try{new Notification(title,options)}catch(error){}
  }
+
+ // تشغيل التكبيرتين مرة واحدة عند دخول وقت الصلاة
+ playTwoTakbeers();
 }
+
 
 function checkPrayerAlarms(){
  if(!("Notification" in window))return;
@@ -453,10 +484,12 @@ function checkPrayerAlarms(){
 
   const alarmKey="zadAlarmSent_"+today+"_"+prayer;
 
-  if(localStorage.getItem(alarmKey)=== "yes")return;
+  if(localStorage.getItem(alarmKey)==="yes")return;
+
+  // تسجيل التنبيه حتى لا يتكرر
+  localStorage.setItem(alarmKey,"yes");
 
   sendPrayerNotification(prayer);
-  localStorage.setItem(alarmKey,"yes");
  });
 }
 
