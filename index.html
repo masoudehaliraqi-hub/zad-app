@@ -117,7 +117,31 @@ updateDhikr();
 <p>سيتم إضافة مواقيت الصلاة حسب موقعك لاحقاً.</p>
 </div>
 </main>
-<div class="card" style="text-align:center;background:#123d2b;color:white">
+<section class="card" style="padding:18px;margin:15px 0">
+  <h2>⚙️ ضبط أوقات الصلاة</h2>
+  <p>المدينة: القائم - الأنبار</p>
+
+  <label>الصلاة:</label>
+  <select id="prayerAdjust">
+    <option value="fajr">الفجر</option>
+    <option value="dhuhr">الظهر</option>
+    <option value="asr">العصر</option>
+    <option value="maghrib">المغرب</option>
+    <option value="isha">العشاء</option>
+  </select>
+
+  <p>التعديل اليومي بالدقائق:</p>
+  <input id="dailyChange" type="number" value="1" min="0">
+
+  <p>الحد الأقصى بالدقائق:</p>
+  <input id="maxChange" type="number" value="20" min="0">
+
+  <button onclick="savePrayerSettings()">
+    حفظ الإعدادات 💚
+  </button>
+
+  <p id="prayerSaveStatus"></p>
+</section>div class="card" style="text-align:center;background:#123d2b;color:white">
 <h2 style="color:#e4d6a5">💚 دعاء زاد</h2>
 <p style="line-height:2;font-size:19px">
 اللهم اغفر لمن أُعِدَ من اجله هذا العمل ولكل من استخدمه 💚
