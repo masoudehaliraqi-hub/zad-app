@@ -45,5 +45,14 @@ footer{text-align:center;padding:25px;color:#777}
 </div>
 </main>
 <footer>زاد | رفيق يومك إلى الخير ❤️</footer>
+<link rel="manifest" href="./manifest.webmanifest">
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
 </body>
 </html>
