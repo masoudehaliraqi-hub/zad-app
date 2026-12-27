@@ -26,35 +26,76 @@ footer{text-align:center;padding:25px;color:#777}
 </header>
 <div class="card" style="text-align:center">
 <h2>📿 المسبحة الإلكترونية</h2>
-<p id="tasbeehText" style="font-size:23px">سبحان الله</p>
 
-<div id="tasbeehCount" style="font-size:48px;font-weight:bold;color:#a17c36">0</div>
+<label for="dhikrSelect">اختر الذكر:</label>
 
-<button onclick="countTasbeeh()" style="width:100%;margin:12px 0;font-size:22px">
+<select id="dhikrSelect" onchange="changeDhikr()"
+style="width:100%;padding:14px;margin:15px 0;border-radius:12px;font-size:17px">
+<option value="سبحان الله">سبحان الله</option>
+<option value="الحمد لله">الحمد لله</option>
+<option value="الله أكبر">الله أكبر</option>
+<option value="لا إله إلا الله">لا إله إلا الله</option>
+<option value="أستغفر الله">أستغفر الله</option>
+<option value="سبحان الله وبحمده">سبحان الله وبحمده</option>
+<option value="لا حول ولا قوة إلا بالله">لا حول ولا قوة إلا بالله</option>
+<option value="اللهم صلِّ على محمد">اللهم صلِّ على محمد</option>
+</select>
+
+<div id="dhikrCount"
+style="font-size:50px;font-weight:bold;color:#a17c36;margin:20px">
+0
+</div>
+
+<button onclick="countDhikr()"
+style="width:100%;padding:20px;font-size:22px">
 سبّح 💚
 </button>
 
-<button onclick="resetTasbeeh()" style="background:#a17c36">
-تصفير العداد
+<button onclick="resetDhikr()"
+style="background:#a17c36;margin-top:12px">
+تصفير الذكر الحالي
 </button>
 </div>
 
 <script>
-let tasbeeh = Number(localStorage.getItem("zadTasbeeh")) || 0;
+let dhikrCounts = JSON.parse(
+ localStorage.getItem("zadDhikrCounts") || "{}"
+);
 
-document.getElementById("tasbeehCount").textContent = tasbeeh;
+let selectedDhikr = document.getElementById("dhikrSelect").value;
 
-function countTasbeeh() {
-  tasbeeh++;
-  document.getElementById("tasbeehCount").textContent = tasbeeh;
-  localStorage.setItem("zadTasbeeh", tasbeeh);
+function updateDhikr() {
+ document.getElementById("dhikrCount").textContent =
+  dhikrCounts[selectedDhikr] || 0;
 }
 
-function resetTasbeeh() {
-  tasbeeh = 0;
-  document.getElementById("tasbeehCount").textContent = 0;
-  localStorage.setItem("zadTasbeeh", 0);
+function saveDhikr() {
+ localStorage.setItem(
+  "zadDhikrCounts",
+  JSON.stringify(dhikrCounts)
+ );
 }
+
+function changeDhikr() {
+ selectedDhikr = document.getElementById("dhikrSelect").value;
+ updateDhikr();
+}
+
+function countDhikr() {
+ dhikrCounts[selectedDhikr] =
+  (dhikrCounts[selectedDhikr] || 0) + 1;
+ saveDhikr();
+ updateDhikr();
+}
+
+function resetDhikr() {
+ dhikrCounts[selectedDhikr] = 0;
+ saveDhikr();
+ updateDhikr();
+}
+
+updateDhikr();
+</script>
 </script>
   <main>
 <div class="card">
