@@ -168,8 +168,6 @@ footer{text-align:center;padding:25px;color:#777}
 <footer>زاد | رفيق يومك إلى الخير ❤️</footer>
 
 <link rel="manifest" href="./manifest.webmanifest">
-
-<!-- ربط إضافة إشعارات Android -->
 <script src="./local-notifications.js"></script>
 
 <script>
@@ -386,8 +384,6 @@ async function loadPrayerTimes(){
  }
 }
 
-loadPrayerTimes();
-
 
 // ================= منبّه الصلاة المحلي =================
 
@@ -395,6 +391,22 @@ let prayerAlarms=JSON.parse(localStorage.getItem("zadPrayerAlarms")||"{}");
 
 const NOTIFICATION_BASE_ID=41000;
 const DAYS_TO_SCHEDULE=7;
+
+// قناة جديدة مخصصة لصوت المؤذن
+const PRAYER_CHANNEL_ID="zad_prayer_adhan_v2";
+
+async function createPrayerSoundChannel(){
+ if(!nativeNotificationsAvailable())return;
+
+ await window.ZadLocalNotifications.createChannel({
+  id:PRAYER_CHANNEL_ID,
+  name:"تنبيهات الصلاة بصوت المؤذن",
+  description:"تنبيهات مواقيت الصلاة بصوت المؤذن",
+  sound:"adhan",
+  importance:4,
+  vibration:true
+ });
+}
 
 function loadAlarmSettings(){
  prayerIds.forEach(prayer=>{
@@ -462,7 +474,6 @@ async function getTimesForScheduling(date,dayIndex){
  const today=localDate();
  const targetDate=localDate(date);
 
- // في يومنا الحالي نستخدم الأوقات المعروضة والمعدلة
  if(targetDate===today){
   const times={};
 
@@ -473,7 +484,6 @@ async function getTimesForScheduling(date,dayIndex){
   return times;
  }
 
- // الأيام القادمة تُحمّل مواقيتها من المصدر
  const timings=await fetchPrayerTimesForDate(date);
  const times={};
 
@@ -504,6 +514,9 @@ async function schedulePrayerNotifications(){
  }
 
  try{
+  // إنشاء قناة صوت الأذان قبل جدولة الإشعارات
+  await createPrayerSoundChannel();
+
   await cancelOldPrayerNotifications();
 
   const notifications=[];
@@ -533,7 +546,6 @@ async function schedulePrayerNotifications(){
 
     const at=makeNotificationDate(date,time);
 
-    // لا نضع إشعاراً لوقت مضى
     if(at.getTime()<=Date.now())return;
 
     const notificationId=
@@ -543,6 +555,7 @@ async function schedulePrayerNotifications(){
      id:notificationId,
      title:"حان الآن موعد أذان "+prayerNames[prayer],
      body:"الله أكبر، الله أكبر 💚",
+     channelId:PRAYER_CHANNEL_ID,
      schedule:{
       at:at,
       allowWhileIdle:true
@@ -566,7 +579,7 @@ async function schedulePrayerNotifications(){
 
   status.textContent=
    "تم تفعيل الإشعارات وجدولة "+notifications.length+
-   " تنبيهاً للأيام السبعة القادمة 💚";
+   " تنبيهاً للأيام السبعة القادمة بصوت المؤذن 💚";
 
  }catch(error){
   console.log("Notification scheduling error:",error);
@@ -609,8 +622,9 @@ async function enablePrayerAlarms(){
    return;
   }
 
-  status.textContent="جاري جدولة إشعارات الصلاة...";
+  status.textContent="جاري تجهيز صوت المؤذن وجدولة إشعارات الصلاة...";
 
+  await createPrayerSoundChannel();
   await schedulePrayerNotifications();
 
  }catch(error){
@@ -631,6 +645,9 @@ document.addEventListener("visibilitychange",()=>{
 window.addEventListener("focus",()=>{
  rescheduleIfEnabled();
 });
+
+// تحميل المواقيت عند بدء التطبيق
+loadPrayerTimes();
 
 </script>
 
