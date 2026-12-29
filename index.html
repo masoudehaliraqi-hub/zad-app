@@ -20,17 +20,15 @@ button{background:linear-gradient(135deg,#315d3c,#1b3d28);color:white;border:1px
 button:active{transform:scale(.98)}
 input,select{width:100%;padding:12px;margin:8px 0;border:1px solid #607b60;border-radius:11px;font-size:16px;background:#0a1b11;color:white}
 label{color:var(--text)}
-.hero{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-areas:"clock info" "dates dates" "line line" "note note";align-items:center;gap:4px 12px;text-align:right;background:linear-gradient(145deg,#21482fee,#102719f5);border-color:#a9bd8b55;padding:10px 13px}
-.hero-label{grid-area:info;color:#d6dcbf;font-size:13px;align-self:end}
-.next-name{grid-area:info;font-size:22px;color:white;margin:2px 0 0;align-self:start}
+.hero{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-areas:"clock info" "line line" "note note";align-items:center;gap:5px 12px;text-align:right;background:linear-gradient(145deg,#21482fee,#102719f5);border-color:#a9bd8b55;padding:10px 13px}
+.hero-info{grid-area:info;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0}
+.hero-label{color:#d6dcbf;font-size:13px}
+.next-name{font-size:22px;color:white;margin:0}
 .clock-face{grid-area:clock;width:68px;height:68px;border:3px solid #b9c99f;border-radius:50%;margin:0 auto;position:relative;background:radial-gradient(circle,#233c2b,#09180f);box-shadow:0 0 0 4px #d6bd791c,inset 0 0 10px #0008}
 .clock-face:before{content:"";position:absolute;left:50%;top:50%;width:3px;height:23px;background:#d8e0c9;border-radius:4px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(20deg)}
 .clock-face:after{content:"";position:absolute;left:50%;top:50%;width:3px;height:18px;background:#d6bd79;border-radius:4px;transform-origin:50% 100%;transform:translate(-50%,-100%) rotate(110deg)}
 .clock-dot{position:absolute;width:7px;height:7px;background:#e4d49d;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
-.countdown{grid-area:info;font-size:clamp(34px,9vw,43px);font-weight:bold;color:#f0e6c8;direction:ltr;margin:0;align-self:center;font-family:"Arial",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:1px;text-align:right}
-.date-text{color:#c1cdbf;font-size:11px;line-height:1.6;display:inline-block;margin-inline-end:8px}
-#zadDate{grid-area:dates}
-#hijriDate{grid-area:dates;margin-top:17px}
+.countdown{font-size:clamp(32px,8vw,40px);font-weight:bold;color:#f0e6c8;direction:ltr;margin:1px 0 0;font-family:"Arial",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:1px;text-align:right}
 .gold-line{grid-area:line;color:var(--gold);margin:2px;text-align:center;font-size:12px}
 .small-note,.status{grid-area:note;color:var(--muted);font-size:12px;line-height:1.6;margin:0;text-align:center}
 .prayer-list{display:flex;flex-direction:column;gap:5px;margin-top:7px}
@@ -54,7 +52,7 @@ label{color:var(--text)}
 .bottom-nav button .nav-icon{font-size:23px;line-height:1.2}.bottom-nav button.active{background:#244b31;color:#f0d99a;box-shadow:inset 0 0 0 1px #d6bd7944}
 .action-btn{width:100%;margin-top:10px}.hidden{display:none!important}
 footer{display:none}
-@media(max-width:390px){.hero{grid-template-columns:65px minmax(0,1fr);gap:3px 8px}.clock-face{width:60px;height:60px}.clock-face:before{height:20px}.clock-face:after{height:16px}.countdown{font-size:34px}.prayer-row{grid-template-columns:29px minmax(0,1fr) 94px;min-height:46px;padding:5px 9px}.prayer-row span:nth-child(2){font-size:17px}.prayer-row span:last-child{font-size:23px}}
+@media(max-width:390px){.hero{grid-template-columns:65px minmax(0,1fr);gap:3px 8px}.clock-face{width:60px;height:60px}.clock-face:before{height:20px}.clock-face:after{height:16px}.countdown{font-size:32px}.prayer-row{grid-template-columns:29px minmax(0,1fr) 94px;min-height:46px;padding:5px 9px}.prayer-row span:nth-child(2){font-size:17px}.prayer-row span:last-child{font-size:23px}}
 </style>
 </head>
 <body>
@@ -66,11 +64,12 @@ footer{display:none}
 <main>
 <section class="page active" id="page-home">
 <div class="card hero">
+<div class="clock-face"><span class="clock-dot"></span></div>
+<div class="hero-info">
 <div class="hero-label">الصلاة القادمة</div>
 <div class="next-name" id="nextPrayerName">جاري الحساب...</div>
-<div class="clock-face"><span class="clock-dot"></span></div>
 <div id="nextPrayerCountdown" class="countdown">--:--:--</div>
-<div id="zadDate" class="date-text"></div><div id="hijriDate" class="date-text"></div>
+</div>
 <div class="gold-line">━━━━━━ ✦ ━━━━━━</div><div class="small-note">نسأل الله أن يجعل صلاتك نوراً في يومك 💚</div>
 </div>
 <div class="card">
@@ -199,7 +198,7 @@ function savePrayerSettings(){const prayer=document.getElementById("prayerAdjust
 document.getElementById("prayerAdjust").addEventListener("change",function(){const setting=prayerSettings[this.value];document.getElementById("dailyChange").value=setting?setting.dailyChange:1;document.getElementById("maxChange").value=setting?setting.maxChange:20});
 async function fetchPrayerTimesForDate(date){const dateText=String(date.getDate()).padStart(2,"0")+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+date.getFullYear();const url="https://api.aladhan.com/v1/timings/"+dateText+"?latitude=34.38&longitude=41.09&method=3&timezonestring=Asia%2FBaghdad";const response=await fetch(url);if(!response.ok)throw new Error("Network error");const result=await response.json();if(result.code!==200)throw new Error("Prayer data error");return result.data.timings}
 async function loadPrayerTimes(){const status=document.getElementById("prayerStatus");status.textContent="جاري تحميل مواقيت الصلاة...";try{const timings=await fetchPrayerTimesForDate(new Date());prayerIds.forEach(prayer=>{const key=prayer.charAt(0).toUpperCase()+prayer.slice(1);originalTimes[prayer]=timings[key].split(" ")[0]});document.getElementById("sunrise").value=timings.Sunrise.split(" ")[0];displayPrayerTimes();status.textContent="تم تحميل المواقيت. قد تختلف الحسابات عن التوقيت المحلي المعتمد.";await rescheduleIfEnabled()}catch(error){displayPrayerTimes();status.textContent="تعذر تحميل المواقيت الفلكية. تحقق من الإنترنت."}}
-function updateZadClock(){const now=new Date(),dateFormatted=now.toLocaleDateString("ar-IQ",{weekday:"long",year:"numeric",month:"long",day:"numeric"});document.getElementById("zadDate").textContent=dateFormatted;document.getElementById("headerDate").textContent=dateFormatted;try{const hijri=new Intl.DateTimeFormat("ar-IQ-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(now);document.getElementById("hijriDate").textContent="التاريخ الهجري: "+hijri;document.getElementById("headerHijri").textContent=hijri}catch(e){}let next=null;for(const prayer of prayerIds){const time=document.getElementById(prayer).value;if(!time)continue;const p=time.split(":");const date=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Number(p[0]),Number(p[1]));if(date>now){next={name:prayerNames[prayer],date,prayer};break}}if(!next){const time=document.getElementById("fajr").value;if(time){const p=time.split(":");const tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);next={name:"الفجر",date:new Date(tomorrow.getFullYear(),tomorrow.getMonth(),tomorrow.getDate(),Number(p[0]),Number(p[1])),prayer:"fajr"}}}if(!next)return;document.querySelectorAll(".prayer-row").forEach(row=>row.classList.remove("next-prayer"));if(next.prayer)document.getElementById("row-"+next.prayer)?.classList.add("next-prayer");const seconds=Math.max(0,Math.floor((next.date-now)/1000)),h=String(Math.floor(seconds/3600)).padStart(2,"0"),m=String(Math.floor(seconds%3600/60)).padStart(2,"0"),s=String(seconds%60).padStart(2,"0");document.getElementById("nextPrayerName").textContent=next.name;document.getElementById("nextPrayerCountdown").textContent=h+":"+m+":"+s}
+function updateZadClock(){const now=new Date(),dateFormatted=now.toLocaleDateString("ar-IQ",{weekday:"long",year:"numeric",month:"long",day:"numeric"});document.getElementById("headerDate").textContent=dateFormatted;try{const hijri=new Intl.DateTimeFormat("ar-IQ-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(now);document.getElementById("headerHijri").textContent=hijri}catch(e){}let next=null;for(const prayer of prayerIds){const time=document.getElementById(prayer).value;if(!time)continue;const p=time.split(":");const date=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Number(p[0]),Number(p[1]));if(date>now){next={name:prayerNames[prayer],date,prayer};break}}if(!next){const time=document.getElementById("fajr").value;if(time){const p=time.split(":");const tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);next={name:"الفجر",date:new Date(tomorrow.getFullYear(),tomorrow.getMonth(),tomorrow.getDate(),Number(p[0]),Number(p[1])),prayer:"fajr"}}}if(!next)return;document.querySelectorAll(".prayer-row").forEach(row=>row.classList.remove("next-prayer"));if(next.prayer)document.getElementById("row-"+next.prayer)?.classList.add("next-prayer");const seconds=Math.max(0,Math.floor((next.date-now)/1000)),h=String(Math.floor(seconds/3600)).padStart(2,"0"),m=String(Math.floor(seconds%3600/60)).padStart(2,"0"),s=String(seconds%60).padStart(2,"0");document.getElementById("nextPrayerName").textContent=next.name;document.getElementById("nextPrayerCountdown").textContent=h+":"+m+":"+s}
 setInterval(updateZadClock,1000);
 let prayerAlarms=JSON.parse(localStorage.getItem("zadPrayerAlarms")||"{}");
 const NOTIFICATION_BASE_ID=41000,DAYS_TO_SCHEDULE=7,PRAYER_CHANNEL_ID="zad_prayer_adhan_v2";
