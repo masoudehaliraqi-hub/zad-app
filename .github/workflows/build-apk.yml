@@ -34,13 +34,13 @@ jobs:
           cp manifest.webmanifest www/
           cp sw.js www/
 
-      - name: Install Capacitor and Notifications
+      - name: Install Capacitor
         run: |
           npm init -y
           npm install @capacitor/core@7 @capacitor/android@7 @capacitor/local-notifications@7
           npm install -D @capacitor/cli@7 esbuild
 
-      - name: Prepare notification bridge
+      - name: Prepare notification bridges
         run: |
           cat > local-notifications-entry.js <<'EOF'
           import { LocalNotifications } from '@capacitor/local-notifications';
@@ -48,6 +48,13 @@ jobs:
           EOF
 
           npx esbuild local-notifications-entry.js --bundle --format=iife --outfile=www/local-notifications.js
+
+          cat > prayer-card-entry.js <<'EOF'
+          import { registerPlugin } from '@capacitor/core';
+          window.ZadPrayerCard = registerPlugin('ZadPrayerCard');
+          EOF
+
+          npx esbuild prayer-card-entry.js --bundle --format=iife --outfile=www/zad-prayer-card.js
 
       - name: Create Android project
         run: |
@@ -62,15 +69,343 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Add native prayer card
+        run: |
+          mkdir -p android/app/src/main/java/com/zad/app
+
+          cat > android/app/src/main/java/com/zad/app/ZadPrayerCardPlugin.java <<'EOF'
+          package com.zad.app;
+
+          import android.content.Context;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import org.json.JSONArray;
+
+          @CapacitorPlugin(name = "ZadPrayerCard")
+          public class ZadPrayerCardPlugin extends Plugin {
+
+              @PluginMethod
+              public void update(PluginCall call) {
+                  try {
+                      JSONArray events = call.getArray("events");
+                      String timesText = call.getString("timesText", "");
+
+                      if (events == null || events.length() == 0) {
+                          call.reject("No prayer events supplied");
+                          return;
+                      }
+
+                      Context context = getContext();
+                      ZadPrayerCardReceiver.saveAndRefresh(
+                          context,
+                          events.toString(),
+                          timesText
+                      );
+
+                      JSObject result = new JSObject();
+                      result.put("success", true);
+                      call.resolve(result);
+
+                  } catch (Exception e) {
+                      call.reject("Could not update prayer card", e);
+                  }
+              }
+
+              @PluginMethod
+              public void cancel(PluginCall call) {
+                  try {
+                      android.app.NotificationManager manager =
+                          (android.app.NotificationManager)
+                          getContext().getSystemService(Context.NOTIFICATION_SERVICE);
+
+                      manager.cancel(ZadPrayerCardReceiver.NOTIFICATION_ID);
+
+                      android.content.Intent intent =
+                          new android.content.Intent(getContext(), ZadPrayerCardReceiver.class);
+
+                      android.app.PendingIntent pending =
+                          android.app.PendingIntent.getBroadcast(
+                              getContext(),
+                              7001,
+                              intent,
+                              android.app.PendingIntent.FLAG_UPDATE_CURRENT |
+                              android.app.PendingIntent.FLAG_IMMUTABLE
+                          );
+
+                      android.app.AlarmManager alarms =
+                          (android.app.AlarmManager)
+                          getContext().getSystemService(Context.ALARM_SERVICE);
+
+                      alarms.cancel(pending);
+
+                      call.resolve();
+                  } catch (Exception e) {
+                      call.reject("Could not cancel prayer card", e);
+                  }
+              }
+          }
+          EOF
+
+          cat > android/app/src/main/java/com/zad/app/ZadPrayerCardReceiver.java <<'EOF'
+          package com.zad.app;
+
+          import android.app.AlarmManager;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Build;
+
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          public class ZadPrayerCardReceiver extends BroadcastReceiver {
+
+              public static final int NOTIFICATION_ID = 73001;
+              private static final String CHANNEL_ID = "zad_prayer_card";
+              private static final String PREFS = "zad_prayer_card_data";
+
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  refresh(context);
+              }
+
+              public static void saveAndRefresh(
+                  Context context,
+                  String events,
+                  String timesText
+              ) {
+                  SharedPreferences prefs =
+                      context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+
+                  prefs.edit()
+                      .putString("events", events)
+                      .putString("timesText", timesText)
+                      .apply();
+
+                  refresh(context);
+              }
+
+              public static void refresh(Context context) {
+                  try {
+                      SharedPreferences prefs =
+                          context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+
+                      String raw = prefs.getString("events", "[]");
+                      String timesText = prefs.getString("timesText", "");
+
+                      JSONArray events = new JSONArray(raw);
+                      long now = System.currentTimeMillis();
+
+                      JSONObject next = null;
+                      long nextAt = Long.MAX_VALUE;
+
+                      for (int i = 0; i < events.length(); i++) {
+                          JSONObject event = events.getJSONObject(i);
+                          long at = event.optLong("at", 0);
+
+                          if (at > now && at < nextAt) {
+                              nextAt = at;
+                              next = event;
+                          }
+                      }
+
+                      if (next == null) {
+                          NotificationManager manager =
+                              (NotificationManager) context.getSystemService(
+                                  Context.NOTIFICATION_SERVICE
+                              );
+                          manager.cancel(NOTIFICATION_ID);
+                          return;
+                      }
+
+                      createChannel(context);
+
+                      String name = next.optString("name", "الصلاة القادمة");
+                      String time = next.optString("time", "");
+
+                      String details = "موعدها: " + time;
+                      if (!timesText.isEmpty()) {
+                          details += "\n\nمواقيت الصلاة:\n" + timesText;
+                      }
+
+                      Intent launchIntent =
+                          context.getPackageManager().getLaunchIntentForPackage(
+                              context.getPackageName()
+                          );
+
+                      PendingIntent contentIntent = null;
+
+                      if (launchIntent != null) {
+                          contentIntent = PendingIntent.getActivity(
+                              context,
+                              7002,
+                              launchIntent,
+                              PendingIntent.FLAG_UPDATE_CURRENT |
+                              PendingIntent.FLAG_IMMUTABLE
+                          );
+                      }
+
+                      Notification.Builder builder;
+
+                      if (Build.VERSION.SDK_INT >= 26) {
+                          builder = new Notification.Builder(context, CHANNEL_ID);
+                      } else {
+                          builder = new Notification.Builder(context)
+                              .setPriority(Notification.PRIORITY_LOW);
+                      }
+
+                      builder
+                          .setSmallIcon(context.getApplicationInfo().icon)
+                          .setContentTitle("الصلاة القادمة: " + name)
+                          .setContentText(details)
+                          .setStyle(new Notification.BigTextStyle().bigText(details))
+                          .setWhen(nextAt)
+                          .setShowWhen(true)
+                          .setUsesChronometer(true)
+                          .setOngoing(true)
+                          .setOnlyAlertOnce(true)
+                          .setAutoCancel(false);
+
+                      if (Build.VERSION.SDK_INT >= 24) {
+                          builder.setChronometerCountDown(true);
+                      }
+
+                      if (contentIntent != null) {
+                          builder.setContentIntent(contentIntent);
+                      }
+
+                      NotificationManager manager =
+                          (NotificationManager) context.getSystemService(
+                              Context.NOTIFICATION_SERVICE
+                          );
+
+                      manager.notify(NOTIFICATION_ID, builder.build());
+
+                      scheduleNext(context, nextAt);
+
+                  } catch (Exception e) {
+                      android.util.Log.e("ZadPrayerCard", "Refresh failed", e);
+                  }
+              }
+
+              private static void createChannel(Context context) {
+                  if (Build.VERSION.SDK_INT >= 26) {
+                      NotificationManager manager =
+                          (NotificationManager) context.getSystemService(
+                              Context.NOTIFICATION_SERVICE
+                          );
+
+                      NotificationChannel channel = new NotificationChannel(
+                          CHANNEL_ID,
+                          "بطاقة مواقيت الصلاة",
+                          NotificationManager.IMPORTANCE_LOW
+                      );
+
+                      channel.setDescription("بطاقة صامتة لمواقيت الصلاة والعد التنازلي");
+                      channel.setSound(null, null);
+                      channel.enableVibration(false);
+
+                      manager.createNotificationChannel(channel);
+                  }
+              }
+
+              private static void scheduleNext(Context context, long at) {
+                  Intent intent = new Intent(context, ZadPrayerCardReceiver.class);
+
+                  PendingIntent pending = PendingIntent.getBroadcast(
+                      context,
+                      7001,
+                      intent,
+                      PendingIntent.FLAG_UPDATE_CURRENT |
+                      PendingIntent.FLAG_IMMUTABLE
+                  );
+
+                  AlarmManager alarms = (AlarmManager)
+                      context.getSystemService(Context.ALARM_SERVICE);
+
+                  try {
+                      if (Build.VERSION.SDK_INT >= 31 &&
+                          !alarms.canScheduleExactAlarms()) {
+                          alarms.setAndAllowWhileIdle(
+                              AlarmManager.RTC_WAKEUP,
+                              at,
+                              pending
+                          );
+                      } else {
+                          alarms.setExactAndAllowWhileIdle(
+                              AlarmManager.RTC_WAKEUP,
+                              at,
+                              pending
+                          );
+                      }
+                  } catch (SecurityException e) {
+                      alarms.setAndAllowWhileIdle(
+                          AlarmManager.RTC_WAKEUP,
+                          at,
+                          pending
+                      );
+                  }
+              }
+          }
+          EOF
+
+          cat > android/app/src/main/java/com/zad/app/MainActivity.java <<'EOF'
+          package com.zad.app;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(ZadPrayerCardPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          EOF
+
+      - name: Configure Android manifest
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          text = path.read_text()
+
+          permissions = [
+              '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />',
+              '    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />'
+          ]
+
+          for permission in permissions:
+              if permission not in text:
+                  text = text.replace("<application", permission + "\n    <application", 1)
+
+          receiver = '''
+                  <receiver
+                      android:name=".ZadPrayerCardReceiver"
+                      android:enabled="true"
+                      android:exported="false" />
+          '''
+
+          if "ZadPrayerCardReceiver" not in text:
+              text = text.replace("</application>", receiver + "\n    </application>", 1)
+
+          path.write_text(text)
+          PY
+
       - name: Add Adhan Audio
         run: |
           mkdir -p android/app/src/main/res/raw
           cp "حيّ على الصلاة _ محمد جازي عبدالله _ مقام الكرد(MP3_160K).mp3" android/app/src/main/res/raw/adhan.mp3
-
-      - name: Configure Android permissions
-        run: |
-          sed -i '/<application/i\    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />' android/app/src/main/AndroidManifest.xml
-          sed -i '/<application/i\    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />' android/app/src/main/AndroidManifest.xml
 
       - name: Build APK
         run: |
