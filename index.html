@@ -47,12 +47,12 @@ label{color:var(--text)}
 .alarm-option input{width:22px;height:22px;margin:0;accent-color:#d6b66b}
 .gold-button{background:#806638}.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .page{display:none}.page.active{display:block}.page-heading{text-align:center;color:var(--gold);margin:12px 0 16px;font-size:22px}
-.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:#0b1b11f5;border-top:1px solid #d6bd7955;backdrop-filter:blur(12px)}
+.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:#0b1b11f5;border-top:1px solid #d6bd7955;backdrop-filter:blur(12px)}
 .bottom-nav button{border:0;background:transparent;border-radius:13px;padding:6px 2px;color:#b8c9b6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px}
 .bottom-nav button .nav-icon{font-size:23px;line-height:1.2}.bottom-nav button.active{background:#244b31;color:#f0d99a;box-shadow:inset 0 0 0 1px #d6bd7944}
 .action-btn{width:100%;margin-top:10px}.hidden{display:none!important}
 footer{display:none}
-@media(max-width:390px){.hero{grid-template-columns:65px minmax(0,1fr);gap:3px 8px}.clock-face{width:60px;height:60px}.clock-face:before{height:20px}.clock-face:after{height:16px}.countdown{font-size:32px}.prayer-row{grid-template-columns:29px minmax(0,1fr) 94px;min-height:46px;padding:5px 9px}.prayer-row span:nth-child(2){font-size:17px}.prayer-row span:last-child{font-size:23px}}
+@media(max-width:390px){.bottom-nav{gap:1px;padding-left:3px;padding-right:3px}.bottom-nav button{font-size:10px}.bottom-nav button .nav-icon{font-size:20px}.hero{grid-template-columns:65px minmax(0,1fr);gap:3px 8px}.clock-face{width:60px;height:60px}.clock-face:before{height:20px}.clock-face:after{height:16px}.countdown{font-size:32px}.prayer-row{grid-template-columns:29px minmax(0,1fr) 94px;min-height:46px;padding:5px 9px}.prayer-row span:nth-child(2){font-size:17px}.prayer-row span:last-child{font-size:23px}}
 </style>
 </head>
 <body>
@@ -99,22 +99,22 @@ footer{display:none}
 </section>
 <section class="page" id="page-adhkar">
 <h2 class="page-heading">🌿 أذكار الصباح والمساء</h2>
-<div class="card"><h2>🌅 أذكار الصباح</h2>
-<div class="item">أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له.</div>
-<div class="item">اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.</div>
-<div class="item">رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.</div>
-<div class="item">سبحان الله وبحمده.</div>
-<div class="item">أستغفر الله العظيم وأتوب إليه.</div>
-</div>
-<div class="card"><h2>🌙 أذكار المساء</h2>
-<div class="item">أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له.</div>
-<div class="item">اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير.</div>
-<div class="item">رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.</div>
-<div class="item">سبحان الله وبحمده.</div>
-<div class="item">أستغفر الله العظيم وأتوب إليه.</div>
-</div>
+<div class="card"><h2>🌅 أذكار الصباح</h2><div id="morningAdhkar"></div></div>
+<div class="card"><h2>🌙 أذكار المساء</h2><div id="eveningAdhkar"></div></div>
+<div class="card"><button class="action-btn gold-button" onclick="resetAdhkar('morning')">إعادة عدّاد أذكار الصباح</button><button class="action-btn gold-button" onclick="resetAdhkar('evening')">إعادة عدّاد أذكار المساء</button><p id="adhkarStatus" class="status">يُحفظ تقدمك تلقائياً على هذا الجهاز.</p></div>
 <div class="card"><h2>🤲 دعاء اليوم</h2><p>اللهم أعنّي على ذكرك وشكرك وحسن عبادتك.</p></div>
 </section>
+<section class="page" id="page-qibla">
+<h2 class="page-heading">🧭 اتجاه القبلة</h2>
+<div class="card" style="text-align:center">
+<p>اسمح بالوصول إلى موقعك، ثم حرّك الهاتف أفقياً لمعرفة اتجاه القبلة.</p>
+<div id="qiblaCompass" style="width:220px;height:220px;max-width:75vw;max-height:75vw;border:5px solid #d6bd79;border-radius:50%;margin:18px auto;position:relative;background:radial-gradient(circle,#244b31,#09180f);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 8px #d6bd7922">
+<span style="position:absolute;top:8px;color:#f0d99a;font-weight:bold">N</span><span style="position:absolute;bottom:8px">S</span><span style="position:absolute;left:10px">W</span><span style="position:absolute;right:10px">E</span>
+<div id="qiblaNeedle" style="font-size:62px;color:#e4c879;transform:rotate(0deg);transition:transform .15s">▲</div><span style="position:absolute;bottom:48px;font-size:12px;color:#f0e6c8">الكعبة</span></div>
+<div id="qiblaDegree" style="font-size:26px;color:var(--gold);font-weight:bold">--°</div><p id="qiblaStatus" class="status">اضغط لتحديد موقعك واتجاه القبلة.</p>
+<button class="action-btn" onclick="startQibla()">تحديد اتجاه القبلة</button>
+<p class="small-note">قد تحتاج إلى معايرة البوصلة بتحريك الهاتف برفق على شكل رقم 8. دقة الاتجاه تعتمد على حساسات جهازك.</p>
+</div></section>
 <section class="page" id="page-settings">
 <h2 class="page-heading">⚙️ الإعدادات وتعديل المواقيت</h2>
 <div class="card" id="settings">
@@ -161,6 +161,7 @@ footer{display:none}
 <button data-page="adhkar"><span class="nav-icon">🌿</span>الأذكار</button>
 <button data-page="settings"><span class="nav-icon">⚙️</span>المواقيت</button>
 <button data-page="alarms"><span class="nav-icon">🔔</span>التنبيهات</button>
+<button data-page="qibla"><span class="nav-icon">🧭</span>القبلة</button>
 </nav>
 <footer>زاد | رفيق يومك إلى الخير 💚</footer>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -180,6 +181,37 @@ function changeDhikr(){selectedDhikr=document.getElementById("dhikrSelect").valu
 function countDhikr(){dhikrCounts[selectedDhikr]=(dhikrCounts[selectedDhikr]||0)+1;saveDhikr();updateDhikr()}
 function resetDhikr(){dhikrCounts[selectedDhikr]=0;saveDhikr();updateDhikr()}
 updateDhikr();
+
+// أذكار الصباح والمساء مع حفظ التقدم محلياً
+const adhkarData={
+ morning:[
+  {text:"أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",count:1},
+  {text:"اللهم بك أصبحنا وبك أمسينا وبك نحيا وبك نموت وإليك النشور.",count:1},
+  {text:"رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.",count:3},
+  {text:"سبحان الله وبحمده.",count:100},
+  {text:"أستغفر الله وأتوب إليه.",count:100}
+ ],
+ evening:[
+  {text:"أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير.",count:1},
+  {text:"اللهم بك أمسينا وبك أصبحنا وبك نحيا وبك نموت وإليك المصير.",count:1},
+  {text:"رضيت بالله رباً، وبالإسلام ديناً، وبمحمد ﷺ نبياً.",count:3},
+  {text:"سبحان الله وبحمده.",count:100},
+  {text:"أستغفر الله وأتوب إليه.",count:100}
+ ]
+};
+let adhkarProgress={};
+try{adhkarProgress=JSON.parse(localStorage.getItem("zadAdhkarProgress")||"{}")}catch(e){adhkarProgress={}}
+function renderAdhkar(){['morning','evening'].forEach(group=>{const host=document.getElementById(group+'Adhkar');host.innerHTML='';adhkarData[group].forEach((item,index)=>{const key=group+'-'+index,count=Math.min(item.count,Math.max(0,Number(adhkarProgress[key])||0));const row=document.createElement('div');row.className='item';const text=document.createElement('p');text.textContent=item.text;text.style.margin='0 0 8px';const info=document.createElement('div');info.style.color='var(--gold)';info.textContent='التكرار: '+count+' / '+item.count;const btn=document.createElement('button');btn.textContent=count>=item.count?'اكتمل ✓':'تسبيح '+(count+1);btn.disabled=count>=item.count;btn.style.marginTop='8px';btn.onclick=()=>{adhkarProgress[key]=Math.min(item.count,count+1);localStorage.setItem('zadAdhkarProgress',JSON.stringify(adhkarProgress));renderAdhkar()};row.append(text,info,btn);host.appendChild(row)})})}
+function resetAdhkar(group){if(!confirm('إعادة عدّاد '+(group==='morning'?'أذكار الصباح':'أذكار المساء')+'؟'))return;adhkarData[group].forEach((_,i)=>delete adhkarProgress[group+'-'+i]);localStorage.setItem('zadAdhkarProgress',JSON.stringify(adhkarProgress));renderAdhkar();document.getElementById('adhkarStatus').textContent='تمت إعادة العدّاد.'}
+renderAdhkar();
+
+// حساب اتجاه القبلة من موقع المستخدم إلى الكعبة المشرفة
+let qiblaBearing=null,deviceHeading=null,qiblaListening=false;
+function calculateBearing(lat1,lon1,lat2,lon2){const rad=x=>x*Math.PI/180;const y=Math.sin(rad(lon2-lon1))*Math.cos(rad(lat2));const x=Math.cos(rad(lat1))*Math.sin(rad(lat2))-Math.sin(rad(lat1))*Math.cos(rad(lat2))*Math.cos(rad(lon2-lon1));return (Math.atan2(y,x)*180/Math.PI+360)%360}
+function updateQiblaCompass(){if(qiblaBearing===null)return;document.getElementById('qiblaDegree').textContent='اتجاه القبلة: '+Math.round(qiblaBearing)+'° من الشمال';if(deviceHeading!==null){const angle=(qiblaBearing-deviceHeading+360)%360;document.getElementById('qiblaNeedle').style.transform='rotate('+angle+'deg)';document.getElementById('qiblaStatus').textContent='وجّه السهم إلى الأعلى بعد تدوير الهاتف حتى يشير إلى القبلة.'}}
+function onDeviceOrientation(event){let heading=null;if(typeof event.webkitCompassHeading==='number')heading=event.webkitCompassHeading;else if(event.absolute===true&&typeof event.alpha==='number')heading=(360-event.alpha)%360;if(heading===null)return;deviceHeading=heading;updateQiblaCompass()}
+async function startQibla(){const status=document.getElementById('qiblaStatus');if(!navigator.geolocation){status.textContent='المتصفح لا يدعم تحديد الموقع.';return}status.textContent='جارٍ تحديد موقعك...';navigator.geolocation.getCurrentPosition(async pos=>{qiblaBearing=calculateBearing(pos.coords.latitude,pos.coords.longitude,21.4225,39.8262);updateQiblaCompass();try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const permission=await DeviceOrientationEvent.requestPermission();if(permission!=='granted'){status.textContent='لم تسمح بالوصول إلى البوصلة. يمكنك قراءة درجة القبلة أعلاه.';return}}if(!qiblaListening&&typeof DeviceOrientationEvent!=='undefined'){window.addEventListener('deviceorientation',onDeviceOrientation,true);window.addEventListener('deviceorientationabsolute',onDeviceOrientation,true);qiblaListening=true}status.textContent='تم تحديد القبلة. جارٍ انتظار حساس اتجاه الهاتف...';setTimeout(()=>{if(deviceHeading===null)status.textContent='تم حساب اتجاه القبلة، لكن حساس البوصلة غير متاح أو لا يرسل بيانات على هذا الجهاز.'},2500)}catch(e){status.textContent='تعذر تشغيل البوصلة؛ تحقق من إذن حساس الاتجاه.'}},err=>{status.textContent=err.code===1?'لم تسمح بالوصول إلى الموقع. فعّل إذن الموقع.':'تعذر تحديد الموقع. حاول مجدداً.'},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+
 const prayerNames={fajr:"الفجر",dhuhr:"الظهر",asr:"العصر",maghrib:"المغرب",isha:"العشاء"};
 const prayerIds=["fajr","dhuhr","asr","maghrib","isha"];
 let prayerSettings=JSON.parse(localStorage.getItem("zadPrayerSettings")||"{}");
