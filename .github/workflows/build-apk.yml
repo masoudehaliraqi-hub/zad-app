@@ -1,3 +1,4 @@
+
 name: Build Zad APK
 
 on:
@@ -405,7 +406,7 @@ jobs:
       - name: Add Adhan Audio
         run: |
           mkdir -p android/app/src/main/res/raw
-          cp "حيّ على الصلاة _ محمد جازي عبدالله _ مقام الكرد(MP3_160K).mp3" android/app/src/main/res/raw/adhan.mp3
+          cp adhan.mp3 android/app/src/main/res/raw/adhan.mp3
 
       - name: Build APK
         run: |
