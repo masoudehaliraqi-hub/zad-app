@@ -1,5 +1,4 @@
-
-name: Build Zad APk
+name: Build Zad APK
 
 on:
   workflow_dispatch:
@@ -406,7 +405,7 @@ jobs:
       - name: Add Adhan Audio
         run: |
           mkdir -p android/app/src/main/res/raw
-          cp adhan.mp3 android/app/src/main/res/raw/adhan.mp3
+          cp adhan-1.mp3 android/app/src/main/res/raw/adhan.mp3
 
       - name: Build APK
         run: |
