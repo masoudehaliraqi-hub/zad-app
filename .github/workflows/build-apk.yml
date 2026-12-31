@@ -1,4 +1,3 @@
-
 name: Build Zad APK
 
 on:
@@ -34,6 +33,8 @@ jobs:
           cp index.html www/
           cp manifest.webmanifest www/
           cp sw.js www/
+          cp quran.js www/
+          cp quran-uthmani.txt www/
 
       - name: Install Capacitor
         run: |
