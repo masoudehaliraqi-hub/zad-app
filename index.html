@@ -47,12 +47,13 @@ label{color:var(--text)}
 .alarm-option input{width:22px;height:22px;margin:0;accent-color:#d6b66b}
 .gold-button{background:#806638}.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .page{display:none}.page.active{display:block}.page-heading{text-align:center;color:var(--gold);margin:12px 0 16px;font-size:22px}
-.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:#0b1b11f5;border-top:1px solid #d6bd7955;backdrop-filter:blur(12px)}
+.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:#0b1b11f5;border-top:1px solid #d6bd7955;backdrop-filter:blur(12px)}
 .bottom-nav button{border:0;background:transparent;border-radius:13px;padding:6px 2px;color:#b8c9b6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px}
 .bottom-nav button .nav-icon{font-size:23px;line-height:1.2}.bottom-nav button.active{background:#244b31;color:#f0d99a;box-shadow:inset 0 0 0 1px #d6bd7944}
 .action-btn{width:100%;margin-top:10px}.hidden{display:none!important}
 footer{display:none}
-@media(max-width:390px){.bottom-nav{gap:1px;padding-left:3px;padding-right:3px}.bottom-nav button{font-size:10px}.bottom-nav button .nav-icon{font-size:20px}.hero{grid-template-columns:65px minmax(0,1fr);gap:3px 8px}.clock-face{width:60px;height:60px}.clock-face:before{height:20px}.clock-face:after{height:16px}.countdown{font-size:32px}.prayer-row{grid-template-columns:29px minmax(0,1fr) 94px;min-height:46px;padding:5px 9px}.prayer-row span:nth-child(2){font-size:17px}.prayer-row span:last-child{font-size:23px}}
+@media(max-width:390px){.bottom-nav{gap:1px;padding-left:3px;padding-right:3px}.bottom-nav button{font-size:9px;min-width:0}.bottom-nav button .nav-icon{font-size:18px}.hero{grid-template-columns:65px minmax(0,1fr);gap:3px 8px}.clock-face{width:60px;height:60px}.clock-face:before{height:20px}.clock-face:after{height:16px}.countdown{font-size:32px}.prayer-row{grid-template-columns:29px minmax(0,1fr) 94px;min-height:46px;padding:5px 9px}.prayer-row span:nth-child(2){font-size:17px}.prayer-row span:last-child{font-size:23px}}
+.hisn-toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0}.hisn-toolbar button{padding:10px 12px;font-size:14px}.hisn-page-input{width:76px;margin:0;text-align:center;direction:ltr}.hisn-viewer{width:100%;height:72vh;min-height:480px;border:1px solid #9bb18c55;border-radius:14px;background:#fff}.hisn-note{font-size:12px;color:var(--muted);line-height:1.8}.hisn-open{display:block;text-align:center;text-decoration:none;margin-top:10px;background:#806638;color:white;border-radius:13px;padding:12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -115,6 +116,20 @@ footer{display:none}
 <button class="action-btn" onclick="startQibla()">تحديد اتجاه القبلة</button>
 <p class="small-note">قد تحتاج إلى معايرة البوصلة بتحريك الهاتف برفق على شكل رقم 8. دقة الاتجاه تعتمد على حساسات جهازك.</p>
 </div></section>
+<section class="page" id="page-hisn">
+<h2 class="page-heading">📖 حصن المسلم</h2>
+<div class="card">
+<p class="hisn-note">كتاب حصن المسلم داخل تطبيق زاد. يمكنك التنقل بين الصفحات، وسيحفظ التطبيق آخر صفحة وصلت إليها على هذا الجهاز.</p>
+<div class="hisn-toolbar">
+<button type="button" onclick="changeHisnPage(-1)">السابق ◀</button>
+<div style="display:flex;align-items:center;gap:5px;justify-content:center"><label for="hisnPageNumber" style="font-size:13px">صفحة</label><input class="hisn-page-input" id="hisnPageNumber" type="number" min="1" max="115" value="1" inputmode="numeric" onchange="goHisnPage()"><span style="font-size:13px">/ 115</span></div>
+<button type="button" onclick="changeHisnPage(1)">التالي ▶</button>
+</div>
+<iframe id="hisnPdfViewer" class="hisn-viewer" title="كتاب حصن المسلم" src="./ar-hisnul_muslim-5%20(1).pdf#page=1&view=FitH" loading="lazy"></iframe>
+<a class="hisn-open" href="./ar-hisnul_muslim-5%20(1).pdf" target="_blank" rel="noopener">فتح الكتاب كاملاً / فتحه بقارئ PDF</a>
+<p class="hisn-note" id="hisnPageStatus" style="text-align:center">تم حفظ موضع القراءة تلقائياً.</p>
+</div>
+</section>
 <section class="page" id="page-settings">
 <h2 class="page-heading">⚙️ الإعدادات وتعديل المواقيت</h2>
 <div class="card" id="settings">
@@ -162,6 +177,7 @@ footer{display:none}
 <button data-page="settings"><span class="nav-icon">⚙️</span>المواقيت</button>
 <button data-page="alarms"><span class="nav-icon">🔔</span>التنبيهات</button>
 <button data-page="qibla"><span class="nav-icon">🧭</span>القبلة</button>
+<button data-page="hisn"><span class="nav-icon">📖</span>حصن المسلم</button>
 </nav>
 <footer>زاد | رفيق يومك إلى الخير 💚</footer>
 <link rel="manifest" href="./manifest.webmanifest">
@@ -233,7 +249,7 @@ async function loadPrayerTimes(){const status=document.getElementById("prayerSta
 function updateZadClock(){const now=new Date(),dateFormatted=now.toLocaleDateString("ar-IQ",{weekday:"long",year:"numeric",month:"long",day:"numeric"});document.getElementById("headerDate").textContent=dateFormatted;try{const hijri=new Intl.DateTimeFormat("ar-IQ-u-ca-islamic",{day:"numeric",month:"long",year:"numeric"}).format(now);document.getElementById("headerHijri").textContent=hijri}catch(e){}let next=null;for(const prayer of prayerIds){const time=document.getElementById(prayer).value;if(!time)continue;const p=time.split(":");const date=new Date(now.getFullYear(),now.getMonth(),now.getDate(),Number(p[0]),Number(p[1]));if(date>now){next={name:prayerNames[prayer],date,prayer};break}}if(!next){const time=document.getElementById("fajr").value;if(time){const p=time.split(":");const tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);next={name:"الفجر",date:new Date(tomorrow.getFullYear(),tomorrow.getMonth(),tomorrow.getDate(),Number(p[0]),Number(p[1])),prayer:"fajr"}}}if(!next)return;document.querySelectorAll(".prayer-row").forEach(row=>row.classList.remove("next-prayer"));if(next.prayer)document.getElementById("row-"+next.prayer)?.classList.add("next-prayer");const seconds=Math.max(0,Math.floor((next.date-now)/1000)),h=String(Math.floor(seconds/3600)).padStart(2,"0"),m=String(Math.floor(seconds%3600/60)).padStart(2,"0"),s=String(seconds%60).padStart(2,"0");document.getElementById("nextPrayerName").textContent=next.name;document.getElementById("nextPrayerCountdown").textContent=h+":"+m+":"+s}
 setInterval(updateZadClock,1000);
 let prayerAlarms=JSON.parse(localStorage.getItem("zadPrayerAlarms")||"{}");
-const NOTIFICATION_BASE_ID=41000,DAYS_TO_SCHEDULE=7,PRAYER_CHANNEL_ID="zad_prayer_adhan_v3";
+const NOTIFICATION_BASE_ID=41000,DAYS_TO_SCHEDULE=7,PRAYER_CHANNEL_ID="zad_prayer_adhan_v2";
 async function createPrayerSoundChannel(){if(!nativeNotificationsAvailable())return;await window.ZadLocalNotifications.createChannel({id:PRAYER_CHANNEL_ID,name:"تنبيهات الصلاة بصوت المؤذن",description:"تنبيهات مواقيت الصلاة بصوت المؤذن",sound:"adhan",importance:4,vibration:true})}
 function loadAlarmSettings(){prayerIds.forEach(prayer=>document.getElementById("alarm-"+prayer).checked=prayerAlarms[prayer]===true)}
 function saveAlarmSettings(){prayerIds.forEach(prayer=>prayerAlarms[prayer]=document.getElementById("alarm-"+prayer).checked);localStorage.setItem("zadPrayerAlarms",JSON.stringify(prayerAlarms));rescheduleIfEnabled()}
@@ -246,9 +262,27 @@ async function getTimesForScheduling(date){const targetDate=localDate(date);if(t
 async function schedulePrayerNotifications(){const status=document.getElementById("alarmStatus");if(!nativeNotificationsAvailable()){status.textContent="إضافة الإشعارات المحلية غير موجودة في هذه النسخة.";return}if(!hasSelectedAlarms()){await cancelOldPrayerNotifications();status.textContent="لم تختر أي صلاة للتنبيه.";return}try{await createPrayerSoundChannel();await cancelOldPrayerNotifications();const notifications=[],now=new Date();for(let dayIndex=0;dayIndex<DAYS_TO_SCHEDULE;dayIndex++){const date=new Date(now.getFullYear(),now.getMonth(),now.getDate()+dayIndex);let times;try{times=await getTimesForScheduling(date)}catch(error){console.log("تعذر تحميل المواقيت",error);continue}prayerIds.forEach((prayer,prayerIndex)=>{if(prayerAlarms[prayer]!==true)return;const time=times[prayer];if(!time)return;const at=makeNotificationDate(date,time);if(at.getTime()<=Date.now())return;notifications.push({id:NOTIFICATION_BASE_ID+(dayIndex*10)+prayerIndex,title:"حان الآن موعد أذان "+prayerNames[prayer],body:"الله أكبر، الله أكبر 💚",channelId:PRAYER_CHANNEL_ID,schedule:{at:at,allowWhileIdle:true},extra:{prayer:prayer,date:localDate(date)}})})}if(notifications.length===0){status.textContent="لا توجد أوقات قادمة للصلوات المختارة.";return}await window.ZadLocalNotifications.schedule({notifications});status.textContent="تمت جدولة "+notifications.length+" تنبيهاً للأيام السبعة القادمة بصوت المؤذن 💚"}catch(error){console.log("Notification scheduling error:",error);status.textContent="تعذر جدولة الإشعارات. تحقق من أذونات التطبيق."}}
 async function rescheduleIfEnabled(){if(!nativeNotificationsAvailable()||!hasSelectedAlarms())return;await schedulePrayerNotifications()}
 async function enablePrayerAlarms(){const status=document.getElementById("alarmStatus");if(!nativeNotificationsAvailable()){status.textContent="إضافة الإشعارات المحلية غير متاحة. تأكد أنك تستخدم نسخة APK الجديدة.";return}try{let permission=await window.ZadLocalNotifications.checkPermissions();if(permission.display!=="granted")permission=await window.ZadLocalNotifications.requestPermissions();if(permission.display!=="granted"){status.textContent="لم يتم السماح بالإشعارات. فعّلها من إعدادات الهاتف.";return}if(!hasSelectedAlarms()){status.textContent="اختر صلاة واحدة على الأقل أولاً.";return}status.textContent="جاري تجهيز صوت المؤذن وجدولة الإشعارات...";await createPrayerSoundChannel();await schedulePrayerNotifications()}catch(error){console.log(error);status.textContent="تعذر تفعيل الإشعارات. تحقق من أذونات التطبيق."}}
+// قارئ حصن المسلم: حفظ آخر صفحة والتنقل داخل ملف PDF الأصلي دون إعادة كتابة النصوص
+const HISN_PDF_URL="./ar-hisnul_muslim-5%20(1).pdf";
+const HISN_TOTAL_PAGES=115;
+let hisnCurrentPage=1;
+function setHisnPage(page,save=true){
+ hisnCurrentPage=Math.max(1,Math.min(HISN_TOTAL_PAGES,Number(page)||1));
+ const viewer=document.getElementById("hisnPdfViewer");
+ const input=document.getElementById("hisnPageNumber");
+ if(viewer)viewer.src=HISN_PDF_URL+"#page="+hisnCurrentPage+"&view=FitH";
+ if(input)input.value=hisnCurrentPage;
+ if(save){try{localStorage.setItem("zadHisnLastPage",String(hisnCurrentPage))}catch(e){}}
+ const status=document.getElementById("hisnPageStatus");
+ if(status)status.textContent="صفحتك الحالية: "+hisnCurrentPage+" من "+HISN_TOTAL_PAGES+" — تم حفظ موضع القراءة.";
+}
+function changeHisnPage(delta){setHisnPage(hisnCurrentPage+delta)}
+function goHisnPage(){setHisnPage(document.getElementById("hisnPageNumber").value)}
+try{hisnCurrentPage=Number(localStorage.getItem("zadHisnLastPage"))||1}catch(e){hisnCurrentPage=1}
+setHisnPage(hisnCurrentPage,false);
+
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)rescheduleIfEnabled()});window.addEventListener("focus",()=>rescheduleIfEnabled());
 loadPrayerTimes();
 </script>
- <script src="./quran.js"></script>
 </body>
 </html>
