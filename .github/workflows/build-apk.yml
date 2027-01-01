@@ -83,7 +83,7 @@ jobs:
               }
               const pdfPage = await pdfDocument.getPage(page);
               const base = pdfPage.getViewport({ scale: 1 });
-              const availableWidth = Math.max(260, container.clientWidth - 12);
+              const availableWidth = Math.max(260, container.clientWidth);
               const scale = availableWidth / base.width;
               const viewport = pdfPage.getViewport({ scale });
               const outputScale = Math.min(window.devicePixelRatio || 1, 2);
