@@ -278,10 +278,10 @@ function changeHisnPage(delta){setHisnPage(hisnCurrentPage+delta)}
 function goHisnPage(){setHisnPage(document.getElementById("hisnPageNumber").value)}
 try{hisnCurrentPage=Number(localStorage.getItem("zadHisnLastPage"))||1}catch(e){hisnCurrentPage=1}
 setHisnPage(hisnCurrentPage,false);
-
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)rescheduleIfEnabled()});window.addEventListener("focus",()=>rescheduleIfEnabled());
 loadPrayerTimes();
 </script>
 <script type="module" src="./hisn-viewer.js"></script>
+<script src="./quran.js"></script>
 </body>
 </html>
