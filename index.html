@@ -53,7 +53,7 @@ label{color:var(--text)}
 .action-btn{width:100%;margin-top:10px}.hidden{display:none!important}
 footer{display:none}
 @media(max-width:390px){.bottom-nav{gap:1px;padding-left:3px;padding-right:3px}.bottom-nav button{font-size:9px;min-width:0}.bottom-nav button .nav-icon{font-size:18px}.hero{grid-template-columns:65px minmax(0,1fr);gap:3px 8px}.clock-face{width:60px;height:60px}.clock-face:before{height:20px}.clock-face:after{height:16px}.countdown{font-size:32px}.prayer-row{grid-template-columns:29px minmax(0,1fr) 94px;min-height:46px;padding:5px 9px}.prayer-row span:nth-child(2){font-size:17px}.prayer-row span:last-child{font-size:23px}}
-.hisn-toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0}.hisn-toolbar button{padding:10px 12px;font-size:14px}.hisn-page-input{width:76px;margin:0;text-align:center;direction:ltr}.hisn-viewer{display:block;width:100%;height:auto;min-height:240px;border:1px solid #9bb18c55;border-radius:14px;background:#fff;direction:ltr}.hisn-loading{color:var(--muted);text-align:center;padding:18px}.hisn-note{font-size:12px;color:var(--muted);line-height:1.8}.hisn-open{display:block;text-align:center;text-decoration:none;margin-top:10px;background:#806638;color:white;border-radius:13px;padding:12px;font-size:15px}
+.hisn-card{padding:7px 5px}.hisn-card .hisn-note{padding:0 5px}.hisn-toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0}.hisn-toolbar button{padding:10px 12px;font-size:14px}.hisn-page-input{width:76px;margin:0;text-align:center;direction:ltr}.hisn-viewer{display:block;width:100%;height:auto;min-height:240px;border:1px solid #9bb18c55;border-radius:14px;background:#fff;direction:ltr}.hisn-loading{color:var(--muted);text-align:center;padding:18px}.hisn-note{font-size:12px;color:var(--muted);line-height:1.8}.hisn-open{display:block;text-align:center;text-decoration:none;margin-top:10px;background:#806638;color:white;border-radius:13px;padding:12px;font-size:15px}
 </style>
 </head>
 <body>
@@ -118,14 +118,14 @@ footer{display:none}
 </div></section>
 <section class="page" id="page-hisn">
 <h2 class="page-heading">📖 حصن المسلم</h2>
-<div class="card">
+<div class="card hisn-card">
 <p class="hisn-note">كتاب حصن المسلم داخل تطبيق زاد. يمكنك التنقل بين الصفحات، وسيحفظ التطبيق آخر صفحة وصلت إليها على هذا الجهاز.</p>
 <div class="hisn-toolbar">
 <button type="button" onclick="changeHisnPage(-1)">السابق ◀</button>
 <div style="display:flex;align-items:center;gap:5px;justify-content:center"><label for="hisnPageNumber" style="font-size:13px">صفحة</label><input class="hisn-page-input" id="hisnPageNumber" type="number" min="1" max="115" value="1" inputmode="numeric" onchange="goHisnPage()"><span style="font-size:13px">/ 115</span></div>
 <button type="button" onclick="changeHisnPage(1)">التالي ▶</button>
 </div>
-<div id="hisnPdfContainer" style="background:#fff;border-radius:14px;padding:6px;min-height:260px;overflow:auto"><p id="hisnPdfLoading" class="hisn-loading">جاري تحميل كتاب حصن المسلم...</p><canvas id="hisnPdfCanvas" class="hisn-viewer" aria-label="صفحة من كتاب حصن المسلم"></canvas></div>
+<div id="hisnPdfContainer" style="background:#fff;border-radius:12px;padding:0;min-height:260px;overflow:auto"><p id="hisnPdfLoading" class="hisn-loading">جاري تحميل كتاب حصن المسلم...</p><canvas id="hisnPdfCanvas" class="hisn-viewer" aria-label="صفحة من كتاب حصن المسلم"></canvas></div>
 <p class="hisn-note" id="hisnPageStatus" style="text-align:center">تم حفظ موضع القراءة تلقائياً.</p>
 </div>
 </section>
