@@ -534,15 +534,19 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)reschedule
 loadPrayerTimes();
 </script>
 <script type="module" src="./hisn-viewer.js"></script>
-<script src="./quran.js">// إعدادات مظهر زاد: تحفظ محلياً وتُستعاد عند فتح التطبيق
+<script src="./quran.js"></script>
+<script>
+// إعدادات مظهر زاد: تحفظ محلياً وتُستعاد عند فتح التطبيق
 function setZadTheme(theme){
- const allowed=["emerald","midnight","teal","plum"];if(!allowed.includes(theme))return;
+ const allowed=["emerald","midnight","teal","plum"];
+ if(!allowed.includes(theme)) return;
  document.documentElement.dataset.zadTheme=theme;
  try{localStorage.setItem("zadVisualTheme",theme)}catch(e){}
  updateZadAppearanceChoices();
 }
 function setZadBackground(background){
- const allowed=["image","pattern","gradient","plain"];if(!allowed.includes(background))return;
+ const allowed=["image","pattern","gradient","plain"];
+ if(!allowed.includes(background)) return;
  document.documentElement.dataset.zadBg=background;
  try{localStorage.setItem("zadVisualBackground",background)}catch(e){}
  updateZadAppearanceChoices();
@@ -552,16 +556,19 @@ function updateZadAppearanceChoices(){
  const background=document.documentElement.dataset.zadBg||"image";
  document.querySelectorAll("[data-theme-choice]").forEach(el=>el.classList.toggle("selected",el.dataset.themeChoice===theme));
  document.querySelectorAll("[data-bg-choice]").forEach(el=>el.classList.toggle("selected",el.dataset.bgChoice===background));
- const status=document.getElementById("themeSaveStatus");if(status)status.textContent="تم حفظ مظهر زاد على جهازك تلقائياً 💚";
+ const status=document.getElementById("themeSaveStatus");
+ if(status) status.textContent="تم حفظ مظهر زاد على جهازك تلقائياً 💚";
 }
 (function initZadAppearance(){
  let theme="emerald",background="image";
- try{theme=localStorage.getItem("zadVisualTheme")||theme;background=localStorage.getItem("zadVisualBackground")||background}catch(e){}
+ try{
+  theme=localStorage.getItem("zadVisualTheme")||theme;
+  background=localStorage.getItem("zadVisualBackground")||background;
+ }catch(e){}
  document.documentElement.dataset.zadTheme=["emerald","midnight","teal","plum"].includes(theme)?theme:"emerald";
  document.documentElement.dataset.zadBg=["image","pattern","gradient","plain"].includes(background)?background:"image";
  updateZadAppearanceChoices();
 })();
-
 </script>
 </body>
 </html>
