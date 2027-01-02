@@ -47,13 +47,33 @@ label{color:var(--text)}
 .alarm-option input{width:22px;height:22px;margin:0;accent-color:#d6b66b}
 .gold-button{background:#806638}.section-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .page{display:none}.page.active{display:block}.page-heading{text-align:center;color:var(--gold);margin:12px 0 16px;font-size:22px}
-.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:#0b1b11f5;border-top:1px solid #d6bd7955;backdrop-filter:blur(12px)}
+.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;padding:8px 7px calc(8px + env(safe-area-inset-bottom));background:#0b1b11f5;border-top:1px solid #d6bd7955;backdrop-filter:blur(12px)}
 .bottom-nav button{border:0;background:transparent;border-radius:13px;padding:6px 2px;color:#b8c9b6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px}
 .bottom-nav button .nav-icon{font-size:23px;line-height:1.2}.bottom-nav button.active{background:#244b31;color:#f0d99a;box-shadow:inset 0 0 0 1px #d6bd7944}
 .action-btn{width:100%;margin-top:10px}.hidden{display:none!important}
 footer{display:none}
 @media(max-width:390px){.bottom-nav{gap:1px;padding-left:3px;padding-right:3px}.bottom-nav button{font-size:9px;min-width:0}.bottom-nav button .nav-icon{font-size:18px}.hero{grid-template-columns:65px minmax(0,1fr);gap:3px 8px}.clock-face{width:60px;height:60px}.clock-face:before{height:20px}.clock-face:after{height:16px}.countdown{font-size:32px}.prayer-row{grid-template-columns:29px minmax(0,1fr) 94px;min-height:46px;padding:5px 9px}.prayer-row span:nth-child(2){font-size:17px}.prayer-row span:last-child{font-size:23px}}
 .hisn-card{padding:7px 5px}.hisn-card .hisn-note{padding:0 5px}.hisn-toolbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:10px 0}.hisn-toolbar button{padding:10px 12px;font-size:14px}.hisn-page-input{width:76px;margin:0;text-align:center;direction:ltr}.hisn-viewer{display:block;width:100%;height:auto;min-height:240px;border:1px solid #9bb18c55;border-radius:14px;background:#fff;direction:ltr}.hisn-loading{color:var(--muted);text-align:center;padding:18px}.hisn-note{font-size:12px;color:var(--muted);line-height:1.8}.hisn-open{display:block;text-align:center;text-decoration:none;margin-top:10px;background:#806638;color:white;border-radius:13px;padding:12px;font-size:15px}
+
+/* الورد اليومي */
+.daily-intro{color:var(--muted);font-size:13px;text-align:center;margin:0 0 12px}
+.daily-progress{background:#07170d;border:1px solid #d6bd7944;border-radius:16px;padding:13px;margin:10px 0;text-align:center}
+.daily-percent{font-size:34px;font-weight:bold;color:var(--gold);direction:ltr}
+.progress-track{height:10px;background:#263c2b;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#73965a,#d6bd79);border-radius:20px;transition:width .2s}
+.daily-date{color:var(--muted);font-size:12px}
+.daily-group{border:1px solid #9bb18c38;border-radius:15px;padding:10px;margin:10px 0;background:#091b10a8}
+.daily-group h3{margin:2px 0 8px;color:var(--gold);font-size:17px}
+.daily-check{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #ffffff12;line-height:1.5}
+.daily-check:last-child{border-bottom:0}
+.daily-check input{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:#d6bd79}
+.daily-check label{flex:1;font-size:15px}
+.daily-check input:checked+label{color:#c7d8bd}
+.daily-history{font-size:13px;color:var(--muted);line-height:1.9}
+.daily-history-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff12}
+.daily-actions{display:flex;gap:8px;flex-wrap:wrap}
+.daily-actions button{flex:1;min-width:130px;font-size:13px;padding:10px}
+
 </style>
 </head>
 <body>
@@ -105,6 +125,32 @@ footer{display:none}
 <div class="card"><button class="action-btn gold-button" onclick="resetAdhkar('morning')">إعادة عدّاد أذكار الصباح</button><button class="action-btn gold-button" onclick="resetAdhkar('evening')">إعادة عدّاد أذكار المساء</button><p id="adhkarStatus" class="status">يُحفظ تقدمك تلقائياً على هذا الجهاز.</p></div>
 <div class="card"><h2>🤲 دعاء اليوم</h2><p>اللهم أعنّي على ذكرك وشكرك وحسن عبادتك.</p></div>
 </section>
+
+<section class="page" id="page-daily">
+<h2 class="page-heading">🌿 الورد اليومي</h2>
+<div class="card">
+<p class="daily-intro">خطوات صغيرة من الخير كل يوم، تقبّل الله طاعتكم 💚</p>
+<div class="daily-progress">
+<div class="daily-date" id="dailyDateLabel">ورد اليوم</div>
+<div class="daily-percent" id="dailyPercent">0%</div>
+<div class="progress-track"><div class="progress-fill" id="dailyProgressFill"></div></div>
+<div class="daily-date" id="dailyProgressText">أنجزت 0 من 0</div>
+</div>
+<div id="dailyTasks"></div>
+<div class="daily-actions">
+<button type="button" class="gold-button" onclick="resetDailyToday()">إعادة ورد اليوم</button>
+<button type="button" onclick="showDailyHistory()">سجل الأيام</button>
+</div>
+</div>
+<div class="card" id="dailyHistoryCard" style="display:none">
+<h2>📅 سجل الورد اليومي</h2>
+<div id="dailyHistory" class="daily-history"></div>
+</div>
+<div class="card">
+<p class="small-note">الصيام اختياري، ولا يؤثر عدم الصيام على نسبة إنجاز بقية الورد. يُحفظ تقدمك على هذا الجهاز.</p>
+</div>
+</section>
+
 <section class="page" id="page-qibla">
 <h2 class="page-heading">🧭 اتجاه القبلة</h2>
 <div class="card" style="text-align:center">
@@ -173,6 +219,7 @@ footer{display:none}
 <button class="active" data-page="home"><span class="nav-icon">🕌</span>الرئيسية</button>
 <button data-page="tasbeeh"><span class="nav-icon">📿</span>المسبحة</button>
 <button data-page="adhkar"><span class="nav-icon">🌿</span>الأذكار</button>
+<button data-page="daily"><span class="nav-icon">🌿</span>وردي</button>
 <button data-page="settings"><span class="nav-icon">⚙️</span>المواقيت</button>
 <button data-page="alarms"><span class="nav-icon">🔔</span>التنبيهات</button>
 <button data-page="qibla"><span class="nav-icon">🧭</span>القبلة</button>
@@ -219,6 +266,75 @@ try{adhkarProgress=JSON.parse(localStorage.getItem("zadAdhkarProgress")||"{}")}c
 function renderAdhkar(){['morning','evening'].forEach(group=>{const host=document.getElementById(group+'Adhkar');host.innerHTML='';adhkarData[group].forEach((item,index)=>{const key=group+'-'+index,count=Math.min(item.count,Math.max(0,Number(adhkarProgress[key])||0));const row=document.createElement('div');row.className='item';const text=document.createElement('p');text.textContent=item.text;text.style.margin='0 0 8px';const info=document.createElement('div');info.style.color='var(--gold)';info.textContent='التكرار: '+count+' / '+item.count;const btn=document.createElement('button');btn.textContent=count>=item.count?'اكتمل ✓':'تسبيح '+(count+1);btn.disabled=count>=item.count;btn.style.marginTop='8px';btn.onclick=()=>{adhkarProgress[key]=Math.min(item.count,count+1);localStorage.setItem('zadAdhkarProgress',JSON.stringify(adhkarProgress));renderAdhkar()};row.append(text,info,btn);host.appendChild(row)})})}
 function resetAdhkar(group){if(!confirm('إعادة عدّاد '+(group==='morning'?'أذكار الصباح':'أذكار المساء')+'؟'))return;adhkarData[group].forEach((_,i)=>delete adhkarProgress[group+'-'+i]);localStorage.setItem('zadAdhkarProgress',JSON.stringify(adhkarProgress));renderAdhkar();document.getElementById('adhkarStatus').textContent='تمت إعادة العدّاد.'}
 renderAdhkar();
+
+
+// الورد اليومي: يحفظ كل يوم بمفتاح مستقل، ولا تُحتسب خيارات الصيام في النسبة
+const dailyGroups=[
+ {title:"🕌 الصلاة",items:[
+  ["fajr","صلاة الفجر"],["dhuhr","صلاة الظهر"],["asr","صلاة العصر"],["maghrib","صلاة المغرب"],["isha","صلاة العشاء"]
+ ]},
+ {title:"🌙 الصيام (اختياري)",optional:true,items:[
+  ["fast-voluntary","صيام تطوع"],["fast-monday","صيام يوم الاثنين"],["fast-thursday","صيام يوم الخميس"],["fast-qada","صيام قضاء"]
+ ]},
+ {title:"📿 الأذكار",items:[
+  ["morning","أذكار الصباح"],["evening","أذكار المساء"],["after-prayer","أذكار بعد الصلاة"],["istighfar","الاستغفار"],["salawat","الصلاة على النبي ﷺ"]
+ ]},
+ {title:"💚 الأعمال الصالحة",items:[
+  ["quran","قراءة القرآن"],["charity","الصدقة"],["parents","بر الوالدين"],["kinship","صلة الرحم"],["help","مساعدة محتاج"],["dua","الدعاء للمسلمين"]
+ ]}
+];
+const dailyStorageKey="zadDailyWirdHistory";
+function dailyDateKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0")}
+function readDailyHistory(){try{const value=JSON.parse(localStorage.getItem(dailyStorageKey)||"{}");return value&&typeof value==="object"?value:{}}catch(e){return {}}}
+let dailyHistory=readDailyHistory();
+function saveDailyHistory(){try{localStorage.setItem(dailyStorageKey,JSON.stringify(dailyHistory))}catch(e){const status=document.getElementById("dailyProgressText");if(status)status.textContent="تعذر الحفظ على هذا الجهاز."}}
+function dailyToday(){const key=dailyDateKey();if(!dailyHistory[key]||typeof dailyHistory[key]!=="object")dailyHistory[key]={};return dailyHistory[key]}
+function renderDailyWird(){
+ const host=document.getElementById("dailyTasks");if(!host)return;host.innerHTML="";
+ const today=dailyToday(),date=new Date();
+ document.getElementById("dailyDateLabel").textContent=date.toLocaleDateString("ar-IQ",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ dailyGroups.forEach(group=>{
+  const box=document.createElement("div");box.className="daily-group";
+  const heading=document.createElement("h3");heading.textContent=group.title;box.appendChild(heading);
+  group.items.forEach(([id,label])=>{
+   const row=document.createElement("div");row.className="daily-check";
+   const input=document.createElement("input");input.type="checkbox";input.id="daily-"+id;input.checked=today[id]===true;
+   input.addEventListener("change",()=>{const data=dailyToday();data[id]=input.checked;saveDailyHistory();updateDailyProgress()});
+   const text=document.createElement("label");text.htmlFor=input.id;text.textContent=label;
+   row.append(input,text);box.appendChild(row);
+  });
+  host.appendChild(box);
+ });
+ updateDailyProgress();
+}
+function updateDailyProgress(){
+ const today=dailyToday();let total=0,done=0;
+ dailyGroups.filter(group=>!group.optional).forEach(group=>group.items.forEach(([id])=>{total++;if(today[id]===true)done++}));
+ const percent=total?Math.round(done/total*100):0;
+ document.getElementById("dailyPercent").textContent=percent+"%";
+ document.getElementById("dailyProgressFill").style.width=percent+"%";
+ document.getElementById("dailyProgressText").textContent="أنجزت "+done+" من "+total+" أعمال";
+}
+function resetDailyToday(){
+ if(!confirm("هل تريد إعادة ضبط ورد اليوم؟ لن تتأثر الأيام السابقة."))return;
+ dailyHistory[dailyDateKey()]={};saveDailyHistory();renderDailyWird();
+}
+function showDailyHistory(){
+ const card=document.getElementById("dailyHistoryCard");card.style.display=card.style.display==="none"?"block":"none";
+ if(card.style.display==="none")return;
+ const host=document.getElementById("dailyHistory"),keys=Object.keys(dailyHistory).sort().reverse();
+ host.innerHTML="";
+ if(!keys.length){host.textContent="لا يوجد سجل سابق حتى الآن.";return}
+ keys.slice(0,30).forEach(key=>{
+  const record=dailyHistory[key]||{};let total=0,done=0;
+  dailyGroups.filter(group=>!group.optional).forEach(group=>group.items.forEach(([id])=>{total++;if(record[id]===true)done++}));
+  const row=document.createElement("div");row.className="daily-history-row";
+  const date=document.createElement("span");date.textContent=key;
+  const result=document.createElement("strong");result.textContent=Math.round(done/total*100)+"% ("+done+"/"+total+")";result.style.color="var(--gold)";
+  row.append(date,result);host.appendChild(row);
+ });
+}
+renderDailyWird();
 
 // حساب اتجاه القبلة من موقع المستخدم إلى الكعبة المشرفة
 let qiblaBearing=null,deviceHeading=null,qiblaListening=false;
