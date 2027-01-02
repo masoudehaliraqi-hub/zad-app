@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#102b1c">
+<meta name="theme-color" content="#0b2118">
 <title>زاد | رفيق يومك</title>
 <style>
 *{box-sizing:border-box}
@@ -93,6 +93,159 @@ footer{display:none}
 .calendar-detail{border-top:1px solid #ffffff18;margin-top:12px;padding-top:10px}
 .calendar-detail-title{color:var(--gold);font-weight:bold;margin-bottom:5px}
 .calendar-detail-text{font-size:13px;color:var(--muted);line-height:1.8}
+
+
+/* هوية زاد الجديدة: زمرد وذهب */
+:root{
+ --bg:#06130f;
+ --card:#102820;
+ --card2:#17392e;
+ --gold:#d9bd78;
+ --text:#f4f3e9;
+ --muted:#afc4b8;
+ --emerald:#2f7257;
+ --line:rgba(207,190,133,.18);
+ --soft-shadow:0 12px 30px rgba(0,0,0,.24);
+ color-scheme:dark;
+}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+ background-color:var(--bg);
+ background-image:
+  radial-gradient(ellipse at 50% -12%,rgba(49,117,87,.34),transparent 48%),
+  radial-gradient(circle at 100% 30%,rgba(190,160,94,.075),transparent 28%),
+  radial-gradient(circle at 0% 70%,rgba(39,104,77,.11),transparent 32%),
+  linear-gradient(160deg,#06130f 0%,#091b15 48%,#06120e 100%);
+ background-attachment:fixed;
+ color:var(--text);
+}
+header{
+ position:relative;overflow:hidden;
+ background:linear-gradient(130deg,rgba(25,66,49,.97),rgba(10,35,27,.98) 58%,rgba(20,48,38,.97));
+ border-bottom:1px solid rgba(217,189,120,.32);
+ box-shadow:0 8px 26px rgba(0,0,0,.18);
+ padding:13px 14px 12px;
+}
+header:before,header:after{
+ content:"";position:absolute;pointer-events:none;border:1px solid rgba(217,189,120,.12);
+ width:150px;height:150px;border-radius:38px;transform:rotate(45deg);
+}
+header:before{right:-82px;top:-105px}
+header:after{left:-100px;bottom:-125px;width:180px;height:180px}
+header h1{position:relative;z-index:1;font-size:25px;letter-spacing:.4px;color:#ead8a5;text-shadow:0 2px 14px #0005}
+header p,.header-date{position:relative;z-index:1;color:#c5d8cb}
+main{padding:12px 12px 22px;max-width:680px}
+.card{
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,rgba(24,57,44,.96),rgba(11,32,25,.98));
+ border:1px solid var(--line);
+ border-radius:21px;
+ padding:14px;
+ margin:11px 0;
+ box-shadow:var(--soft-shadow),inset 0 1px 0 rgba(255,255,255,.025);
+}
+.card:after{
+ content:"";position:absolute;inset:0 0 auto;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(226,203,145,.22),transparent);
+ pointer-events:none;
+}
+h2{color:#e4cd91;font-size:18px;letter-spacing:.1px}
+.page-heading{
+ color:#ead8a5;font-size:23px;font-weight:700;
+ margin:17px 0 19px;
+ text-shadow:0 4px 18px rgba(0,0,0,.3);
+}
+.hero{
+ background:
+  radial-gradient(circle at 92% 10%,rgba(217,189,120,.12),transparent 32%),
+  linear-gradient(135deg,#214d3a,#102d22 65%,#0c2119);
+ border:1px solid rgba(217,189,120,.28);
+ box-shadow:0 14px 32px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.clock-face{
+ border-color:#c6d5b2;
+ background:radial-gradient(circle at 35% 30%,#315a43,#0a1c14 75%);
+ box-shadow:0 0 0 5px rgba(217,189,120,.09),0 8px 20px #0005,inset 0 0 14px #0008;
+}
+button{
+ background:linear-gradient(135deg,#326b50,#1c4936);
+ border:1px solid rgba(217,189,120,.34);
+ border-radius:14px;
+ box-shadow:0 4px 12px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.06);
+ transition:filter .18s ease,transform .18s ease,border-color .18s ease;
+}
+button:active{transform:scale(.975);filter:brightness(1.12)}
+.gold-button{background:linear-gradient(135deg,#987b43,#70582e);color:#fff8e8;border-color:#dfc98c88}
+input,select{
+ background:rgba(5,20,14,.78);
+ border:1px solid rgba(167,194,168,.28);
+ border-radius:13px;
+ color:var(--text);
+}
+input:focus,select:focus,button:focus-visible{
+ outline:2px solid rgba(217,189,120,.72);outline-offset:2px;
+}
+.prayer-row{
+ background:linear-gradient(100deg,rgba(8,28,19,.9),rgba(18,48,34,.85));
+ border:1px solid rgba(167,194,168,.13);
+ border-radius:14px;
+}
+.prayer-row.next-prayer{
+ background:linear-gradient(100deg,#28583d,#1b3c2b);
+ border-color:rgba(217,189,120,.4);
+ box-shadow:inset 3px 0 0 rgba(217,189,120,.65);
+}
+.prayer-row span:last-child{color:#ead8a5}
+.item{border-bottom-color:rgba(255,255,255,.09)}
+.prayer-table th{background:#214c38;color:#e6d19a}
+.prayer-table td{border-bottom-color:rgba(255,255,255,.1)}
+.alarm-option{border-bottom-color:rgba(255,255,255,.09)}
+.bottom-nav{
+ background:rgba(5,20,14,.94);
+ border-top:1px solid rgba(217,189,120,.25);
+ box-shadow:0 -10px 28px rgba(0,0,0,.24);
+ backdrop-filter:blur(18px);
+ -webkit-backdrop-filter:blur(18px);
+ padding-top:9px;
+}
+.bottom-nav button{
+ box-shadow:none;
+ color:#a9beb0;
+ border:1px solid transparent;
+ background:transparent;
+}
+.bottom-nav button.active{
+ background:linear-gradient(145deg,rgba(49,105,75,.7),rgba(24, sixty, 43,.75));
+ background:linear-gradient(145deg,rgba(49,105,75,.7),rgba(24,60,43,.75));
+ color:#f0dca6;
+ border-color:rgba(217,189,120,.24);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 4px 12px rgba(0,0,0,.14);
+}
+.bottom-nav button .nav-icon{filter:drop-shadow(0 2px 4px rgba(0,0,0,.2))}
+.daily-progress{
+ background:
+  radial-gradient(circle at 90% 0,rgba(217,189,120,.12),transparent 35%),
+  linear-gradient(145deg,#0a2117,#173c2b);
+ border-color:rgba(217,189,120,.28);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+.daily-group{
+ background:linear-gradient(145deg,rgba(20,53,39,.94),rgba(9,29,21,.98));
+ border-color:rgba(174,198,166,.17);
+}
+.daily-group-count{background:rgba(217,189,120,.1);border-color:rgba(217,189,120,.25);color:#ead8a5}
+.calendar-day{background:rgba(7,25,17,.9);border-color:rgba(174,198,166,.16)}
+.calendar-day.done{background:linear-gradient(145deg,#285b3d,#1a3e2a);border-color:#8eae7b}
+.calendar-day.partial{background:linear-gradient(145deg,#594a27,#3a321d);border-color:#b89c55}
+.calendar-day.today{border-color:#e2c77e}
+.calendar-day.selected{outline-color:#e2c77e}
+.hisn-viewer{box-shadow:0 8px 20px rgba(0,0,0,.2)}
+.hisn-open{background:linear-gradient(135deg,#987b43,#70582e)}
+.small-note,.status,.hisn-note{color:#b3c7b8}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ button{transition:none}
+}
 
 </style>
 </head>
