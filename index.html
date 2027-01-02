@@ -57,22 +57,42 @@ footer{display:none}
 
 /* الورد اليومي */
 .daily-intro{color:var(--muted);font-size:13px;text-align:center;margin:0 0 12px}
-.daily-progress{background:#07170d;border:1px solid #d6bd7944;border-radius:16px;padding:13px;margin:10px 0;text-align:center}
+.daily-progress{background:linear-gradient(145deg,#07170d,#102719);border:1px solid #d6bd7955;border-radius:18px;padding:14px;margin:10px 0;text-align:center}
 .daily-percent{font-size:34px;font-weight:bold;color:var(--gold);direction:ltr}
 .progress-track{height:10px;background:#263c2b;border-radius:20px;overflow:hidden;margin-top:8px}
 .progress-fill{height:100%;width:0;background:linear-gradient(90deg,#73965a,#d6bd79);border-radius:20px;transition:width .2s}
 .daily-date{color:var(--muted);font-size:12px}
-.daily-group{border:1px solid #9bb18c38;border-radius:15px;padding:10px;margin:10px 0;background:#091b10a8}
+.daily-group{border:1px solid #9bb18c38;border-radius:15px;padding:10px;margin:12px 0;background:linear-gradient(145deg,#10291b,#091b10)}
 .daily-group h3{margin:2px 0 8px;color:var(--gold);font-size:17px}
+.daily-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.daily-group-count{font-size:12px;color:#e9dbad;background:#d6bd791c;border:1px solid #d6bd7944;border-radius:20px;padding:5px 9px;white-space:nowrap}
 .daily-check{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid #ffffff12;line-height:1.5}
 .daily-check:last-child{border-bottom:0}
 .daily-check input{width:22px;height:22px;flex:0 0 22px;margin:0;accent-color:#d6bd79}
 .daily-check label{flex:1;font-size:15px}
 .daily-check input:checked+label{color:#c7d8bd}
-.daily-history{font-size:13px;color:var(--muted);line-height:1.9}
-.daily-history-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ffffff12}
 .daily-actions{display:flex;gap:8px;flex-wrap:wrap}
 .daily-actions button{flex:1;min-width:130px;font-size:13px;padding:10px}
+.daily-calendar{margin-top:12px}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.calendar-toolbar button{padding:8px 12px;font-size:14px}
+.calendar-month{font-weight:bold;color:var(--gold);text-align:center;flex:1}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.calendar-weekday{font-size:11px;color:var(--muted);padding:5px 0}
+.calendar-day{min-height:42px;padding:7px 2px;border:1px solid #9bb18c2b;border-radius:10px;background:#0a1c11;color:var(--text);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.calendar-day.empty{visibility:hidden}
+.calendar-day.today{border-color:var(--gold)}
+.calendar-day.done{background:#244b31;border-color:#9dbb7d}
+.calendar-day.partial{background:#4b4022;border-color:#b89c55}
+.calendar-day.selected{outline:2px solid var(--gold);outline-offset:1px}
+.calendar-dot{width:5px;height:5px;border-radius:50%;background:#d6bd79}
+.calendar-legend{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:11px}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-dot{width:9px;height:9px;border-radius:3px;background:#244b31;border:1px solid #9dbb7d}
+.legend-dot.partial{background:#4b4022;border-color:#b89c55}
+.calendar-detail{border-top:1px solid #ffffff18;margin-top:12px;padding-top:10px}
+.calendar-detail-title{color:var(--gold);font-weight:bold;margin-bottom:5px}
+.calendar-detail-text{font-size:13px;color:var(--muted);line-height:1.8}
 
 </style>
 </head>
@@ -139,12 +159,25 @@ footer{display:none}
 <div id="dailyTasks"></div>
 <div class="daily-actions">
 <button type="button" class="gold-button" onclick="resetDailyToday()">إعادة ورد اليوم</button>
-<button type="button" onclick="showDailyHistory()">سجل الأيام</button>
+
 </div>
 </div>
-<div class="card" id="dailyHistoryCard" style="display:none">
-<h2>📅 سجل الورد اليومي</h2>
-<div id="dailyHistory" class="daily-history"></div>
+<div class="card daily-calendar">
+<h2>📅 سجل الإنجاز الشهري</h2>
+<div class="calendar-toolbar">
+<button type="button" onclick="changeDailyMonth(-1)" aria-label="الشهر السابق">◀</button>
+<div class="calendar-month" id="dailyCalendarMonth">الشهر</div>
+<button type="button" onclick="changeDailyMonth(1)" aria-label="الشهر التالي">▶</button>
+</div>
+<div class="calendar-grid" id="dailyCalendarGrid"></div>
+<div class="calendar-legend">
+<span class="legend-item"><i class="legend-dot"></i> ورد مكتمل</span>
+<span class="legend-item"><i class="legend-dot partial"></i> إنجاز جزئي</span>
+</div>
+<div class="calendar-detail">
+<div class="calendar-detail-title" id="dailySelectedDate">اختر يوماً من التقويم</div>
+<div class="calendar-detail-text" id="dailySelectedSummary">اضغط على أي يوم لعرض تفاصيل إنجازه.</div>
+</div>
 </div>
 <div class="card">
 <p class="small-note">الصيام اختياري، ولا يؤثر عدم الصيام على نسبة إنجاز بقية الورد. يُحفظ تقدمك على هذا الجهاز.</p>
@@ -295,7 +328,10 @@ function renderDailyWird(){
  document.getElementById("dailyDateLabel").textContent=date.toLocaleDateString("ar-IQ",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  dailyGroups.forEach(group=>{
   const box=document.createElement("div");box.className="daily-group";
-  const heading=document.createElement("h3");heading.textContent=group.title;box.appendChild(heading);
+  const head=document.createElement("div");head.className="daily-group-head";
+  const heading=document.createElement("h3");heading.textContent=group.title;heading.style.margin="2px 0 8px";
+  const counter=document.createElement("span");counter.className="daily-group-count";counter.id="dailyCount-"+group.items[0][0];
+  head.append(heading,counter);box.appendChild(head);
   group.items.forEach(([id,label])=>{
    const row=document.createElement("div");row.className="daily-check";
    const input=document.createElement("input");input.type="checkbox";input.id="daily-"+id;input.checked=today[id]===true;
@@ -307,32 +343,70 @@ function renderDailyWird(){
  });
  updateDailyProgress();
 }
+function dailyGroupCounts(record,group){
+ let done=0;group.items.forEach(([id])=>{if(record&&record[id]===true)done++});
+ return {done,total:group.items.length};
+}
+function dailyDayCounts(record){
+ let total=0,done=0;
+ dailyGroups.filter(group=>!group.optional).forEach(group=>{const count=dailyGroupCounts(record,group);total+=count.total;done+=count.done});
+ return {done,total,percent:total?Math.round(done/total*100):0};
+}
 function updateDailyProgress(){
- const today=dailyToday();let total=0,done=0;
- dailyGroups.filter(group=>!group.optional).forEach(group=>group.items.forEach(([id])=>{total++;if(today[id]===true)done++}));
- const percent=total?Math.round(done/total*100):0;
- document.getElementById("dailyPercent").textContent=percent+"%";
- document.getElementById("dailyProgressFill").style.width=percent+"%";
- document.getElementById("dailyProgressText").textContent="أنجزت "+done+" من "+total+" أعمال";
+ const today=dailyToday(),counts=dailyDayCounts(today);
+ dailyGroups.forEach(group=>{
+  const count=dailyGroupCounts(today,group),counter=document.getElementById("dailyCount-"+group.items[0][0]);
+  if(counter)counter.textContent=count.done+" / "+count.total+(group.optional?" اختياري":" منجز");
+ });
+ document.getElementById("dailyPercent").textContent=counts.percent+"%";
+ document.getElementById("dailyProgressFill").style.width=counts.percent+"%";
+ document.getElementById("dailyProgressText").textContent="أنجزت "+counts.done+" من "+counts.total+" أعمال";
+ renderDailyCalendar();
 }
 function resetDailyToday(){
  if(!confirm("هل تريد إعادة ضبط ورد اليوم؟ لن تتأثر الأيام السابقة."))return;
  dailyHistory[dailyDateKey()]={};saveDailyHistory();renderDailyWird();
 }
-function showDailyHistory(){
- const card=document.getElementById("dailyHistoryCard");card.style.display=card.style.display==="none"?"block":"none";
- if(card.style.display==="none")return;
- const host=document.getElementById("dailyHistory"),keys=Object.keys(dailyHistory).sort().reverse();
- host.innerHTML="";
- if(!keys.length){host.textContent="لا يوجد سجل سابق حتى الآن.";return}
- keys.slice(0,30).forEach(key=>{
-  const record=dailyHistory[key]||{};let total=0,done=0;
-  dailyGroups.filter(group=>!group.optional).forEach(group=>group.items.forEach(([id])=>{total++;if(record[id]===true)done++}));
-  const row=document.createElement("div");row.className="daily-history-row";
-  const date=document.createElement("span");date.textContent=key;
-  const result=document.createElement("strong");result.textContent=Math.round(done/total*100)+"% ("+done+"/"+total+")";result.style.color="var(--gold)";
-  row.append(date,result);host.appendChild(row);
+let dailyCalendarYear=new Date().getFullYear(),dailyCalendarMonth=new Date().getMonth(),dailySelectedKey=dailyDateKey();
+function changeDailyMonth(delta){
+ dailyCalendarMonth+=delta;
+ if(dailyCalendarMonth<0){dailyCalendarMonth=11;dailyCalendarYear--}
+ if(dailyCalendarMonth>11){dailyCalendarMonth=0;dailyCalendarYear++}
+ renderDailyCalendar();
+}
+function renderDailyCalendar(){
+ const grid=document.getElementById("dailyCalendarGrid");if(!grid)return;
+ const monthDate=new Date(dailyCalendarYear,dailyCalendarMonth,1);
+ document.getElementById("dailyCalendarMonth").textContent=monthDate.toLocaleDateString("ar-IQ",{month:"long",year:"numeric"});
+ grid.innerHTML="";
+ ["ح","ن","ث","ر","خ","ج","س"].forEach(day=>{const el=document.createElement("div");el.className="calendar-weekday";el.textContent=day;grid.appendChild(el)});
+ const firstDay=monthDate.getDay(),daysInMonth=new Date(dailyCalendarYear,dailyCalendarMonth+1,0).getDate();
+ for(let i=0;i<firstDay;i++){const blank=document.createElement("div");blank.className="calendar-day empty";grid.appendChild(blank)}
+ for(let day=1;day<=daysInMonth;day++){
+  const date=new Date(dailyCalendarYear,dailyCalendarMonth,day),key=dailyDateKey(date),record=dailyHistory[key],counts=dailyDayCounts(record||{});
+  const button=document.createElement("button");button.type="button";button.className="calendar-day";
+  button.textContent=String(day);
+  if(record&&counts.done>0)button.classList.add(counts.done===counts.total?"done":"partial");
+  if(key===dailyDateKey())button.classList.add("today");
+  if(key===dailySelectedKey)button.classList.add("selected");
+  if(record&&counts.done>0){const dot=document.createElement("i");dot.className="calendar-dot";button.appendChild(dot)}
+  button.setAttribute("aria-label",day+"، إنجاز "+counts.percent+" بالمئة");
+  button.addEventListener("click",()=>{dailySelectedKey=key;renderDailyCalendar();showDailyDayDetails(key)});
+  grid.appendChild(button);
+ }
+ showDailyDayDetails(dailySelectedKey);
+}
+function showDailyDayDetails(key){
+ const dateParts=key.split("-").map(Number),date=new Date(dateParts[0],dateParts[1]-1,dateParts[2]);
+ const record=dailyHistory[key]||{},counts=dailyDayCounts(record);
+ document.getElementById("dailySelectedDate").textContent=date.toLocaleDateString("ar-IQ",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+ const detail=document.getElementById("dailySelectedSummary");
+ if(!dailyHistory[key]){detail.textContent="لا توجد إنجازات محفوظة لهذا اليوم.";return}
+ const groupLines=dailyGroups.map(group=>{
+  const c=dailyGroupCounts(record,group);
+  return group.title+" : "+c.done+" من "+c.total;
  });
+ detail.textContent="الإنجاز العام: "+counts.percent+"% ("+counts.done+" من "+counts.total+") — "+groupLines.join(" | ");
 }
 renderDailyWird();
 
